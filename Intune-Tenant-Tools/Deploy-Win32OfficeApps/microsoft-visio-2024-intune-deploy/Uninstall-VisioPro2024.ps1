@@ -23,7 +23,7 @@
     None (local SYSTEM context) - removes a Click-to-Run product locally; no Graph calls.
 
 .AUTHOR
-    Mohammad Abdelkader Omar | GitHub @mabdulkadr | momar.tech
+    Mohammad Abdelkader Omar
 
 .VERSION
     1.2.0

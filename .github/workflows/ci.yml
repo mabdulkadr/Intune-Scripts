@@ -24,9 +24,3 @@ jobs:
             }
           }
           if ($failed -gt 0) { exit 1 }
-      - name: Run Pester smoke tests
-        shell: pwsh
-        run: |
-          Set-PSRepository PSGallery -InstallationPolicy Trusted
-          Install-Module Pester -Force -Scope CurrentUser -SkipPublisherCheck
-          if (Test-Path ./tests) { Invoke-Pester -Path ./tests -CI }

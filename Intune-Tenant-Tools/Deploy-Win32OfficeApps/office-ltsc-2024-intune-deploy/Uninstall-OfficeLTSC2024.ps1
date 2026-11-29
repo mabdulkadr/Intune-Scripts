@@ -23,7 +23,7 @@
     None (local SYSTEM context)
 
 .AUTHOR
-    Mohammad Abdelkader Omar | GitHub @mabdulkadr | momar.tech
+    Mohammad Abdelkader Omar
 
 .VERSION
     1.2.0

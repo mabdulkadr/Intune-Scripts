@@ -27,7 +27,7 @@
     None (local SYSTEM context) - installs Click-to-Run product locally; no Graph calls.
 
 .AUTHOR
-    Mohammad Abdelkader Omar | GitHub @mabdulkadr | momar.tech
+    Mohammad Abdelkader Omar
 
 .VERSION
     1.6.0
