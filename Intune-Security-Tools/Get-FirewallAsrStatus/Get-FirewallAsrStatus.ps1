@@ -301,7 +301,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -317,7 +317,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Log -Message "Module initialization failed: $_" -Level 'ERROR'
@@ -359,7 +359,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
     Write-Log -Message "Connected to Microsoft Graph" -Level 'SUCCESS'
 }
 catch {
@@ -442,13 +442,13 @@ try {
     $securityPolicies = @($allPolicies | Where-Object {
             $_.templateReference -and $_.templateReference.templateFamily -like "endpointSecurity*"
         })
-    Write-Output "✓ Found $($securityPolicies.Count) endpoint security policies (of $(@($allPolicies).Count) settings catalog policies)"
+    Write-Output "Found $($securityPolicies.Count) endpoint security policies (of $(@($allPolicies).Count) settings catalog policies)"
 
     Write-Output "Retrieving legacy security intents..."
     $intents = @()
     try {
         $intents = @(Get-MgGraphAllPage -Uri "https://graph.microsoft.com/beta/deviceManagement/intents?`$select=id,displayName,templateId,isAssigned")
-        Write-Output "✓ Found $($intents.Count) legacy intents"
+        Write-Output "Found $($intents.Count) legacy intents"
     }
     catch {
         Write-Warning "Could not read legacy intents: $($_.Exception.Message)"
@@ -457,7 +457,7 @@ try {
     Write-Output "Counting Windows devices..."
     $windowsDevices = Get-MgGraphAllPage -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices?`$filter=operatingSystem eq 'Windows'&`$select=id"
     $windowsDeviceCount = @($windowsDevices).Count
-    Write-Output "✓ $windowsDeviceCount Windows devices enrolled"
+    Write-Output "$windowsDeviceCount Windows devices enrolled"
 
     # ----- Build per-policy rows -----
     [System.Collections.Generic.List[Object]]$report = @()
@@ -505,14 +505,14 @@ try {
         $assigned = @($disciplinePolicies | Where-Object { $_.IsAssigned })
 
         if ($assigned.Count -gt 0) {
-            Write-Output "  [COVERED] $($discipline): $($assigned.Count) assigned policy/policies"
+            Write-Output " [COVERED] $($discipline): $($assigned.Count) assigned policy/policies"
         }
         elseif ($disciplinePolicies.Count -gt 0) {
-            Write-Output "  [GAP] $($discipline): $($disciplinePolicies.Count) policy/policies exist but none is assigned"
+            Write-Output " [GAP] $($discipline): $($disciplinePolicies.Count) policy/policies exist but none is assigned"
             $gaps.Add($discipline)
         }
         else {
-            Write-Output "  [GAP] $($discipline): no policy exists"
+            Write-Output " [GAP] $($discipline): no policy exists"
             $gaps.Add($discipline)
         }
     }
@@ -521,10 +521,10 @@ try {
     if ($report.Count -gt 0) {
         Write-Output "`nAll endpoint security policies:"
         foreach ($disciplineGroup in ($report | Group-Object -Property Discipline | Sort-Object Name)) {
-            Write-Output "`n  $($disciplineGroup.Name):"
+            Write-Output "`n $($disciplineGroup.Name):"
             foreach ($row in ($disciplineGroup.Group | Sort-Object PolicyName)) {
                 $assignedLabel = if ($row.IsAssigned) { "assigned" } else { "NOT ASSIGNED" }
-                Write-Output "    $($row.PolicyName) [$assignedLabel] ($($row.Source))"
+                Write-Output "   $($row.PolicyName) [$assignedLabel] ($($row.Source))"
             }
         }
     }
@@ -544,7 +544,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Endpoint_Security_Coverage_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
         Write-Log -Message "CSV report saved: $csvPath" -Level 'INFO'
     }
 }
@@ -556,7 +556,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
