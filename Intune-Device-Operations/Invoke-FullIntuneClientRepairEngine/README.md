@@ -20,7 +20,7 @@ Performs a best-effort end-to-end repair of the Intune client stack: restarts co
 
 # 📖 Overview
 
-The Intune Client Repair Engine is a single-file PowerShell tool that performs a **best-effort, end-to-end repair of the Intune client stack** on Windows devices. It runs locally with **no Graph calls**, detects elevation at runtime, and self-relaunches as Administrator when needed.
+The Intune Client Repair Engine is a single-file PowerShell tool that performs a **best-effort, end-to-end repair of the Intune client stack** on Windows devices. It runs locally with **no Graph calls**, checks for Administrator rights at startup and exits with a clear message when the session is not elevated (it never relaunches itself).
 
 The engine runs six logical stages:
 
@@ -42,7 +42,7 @@ It is **best-effort**: behavior varies by Windows build and enrollment state. It
 * Kicks IME for Win32 apps, PowerShell scripts, and Proactive Remediations (service + optional process restart)
 * Deep mode repairs the download pipeline (`BITS`, `DoSvc`, `UsoSvc`, `wuauserv`)
 * Deep mode clears the IME `Content` cache and re-kicks IME cleanly
-* Auto-elevates via `Start-Process -Verb RunAs -Wait` when not run as Administrator
+* Requires an elevated session: if not run as Administrator, it logs an error and exits with code 1
 * Canonical `[CmdletBinding()]`, embedded `Write-Log / Initialize-Log / Finish-Script`, top-level `try/catch/finally`
 
 ---
@@ -151,7 +151,7 @@ Deep pass that also clears the IME Logs folder (usually retained for diagnostics
 * No Graph modules required; the script runs locally.
 
 ### Permissions
-* Local **Administrator** rights (auto-elevation via `Start-Process -Verb RunAs` when missing).
+* Local **Administrator** rights (run from an elevated PowerShell session; the script checks at startup and exits with code 1 when not elevated).
 * No Graph permissions required; inspects services, scheduled tasks, and the local filesystem only.
 
 ### Logging
@@ -161,7 +161,7 @@ Deep pass that also clears the IME Logs folder (usually retained for diagnostics
 
 # 🛡️ Operational Notes
 
-* Run from an elevated console. The script self-elevates and waits for the elevated instance to finish before returning.
+* Run from an elevated console. The script does not self-elevate: without Administrator rights it logs an error and exits with code 1.
 * Deep mode removes the IME `Content` folder; Win32 content will re-download on the next sync. Pass `-ClearImeLogs` only when logs are no longer needed for diagnostics.
 * All service and task operations are best-effort. Failures at a single stage are logged as `WARNING` and the engine continues with the remaining stages.
 * Does **NOT** unenroll or re-enroll the device; does not delete the IME enrollment GUID.
