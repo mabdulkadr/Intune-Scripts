@@ -772,7 +772,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -1088,7 +1088,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -1295,11 +1295,11 @@ function Format-DeviceInfo {
         AutoPilotEnrolled = $Device.autopilotEnrolled
         IsEncrypted       = $Device.isEncrypted
         TotalStorageSpace = if ($Device.totalStorageSpaceInBytes) {
-            [math]::Round($Device.totalStorageSpaceInBytes / 1GB, 2).ToString() + " GB"
+            [math]::Round($Device.totalStorageSpaceInBytes / 1GB, 2).ToString() + "GB"
         }
         else { "Unknown" }
         FreeStorageSpace  = if ($Device.freeStorageSpaceInBytes) {
-            [math]::Round($Device.freeStorageSpaceInBytes / 1GB, 2).ToString() + " GB"
+            [math]::Round($Device.freeStorageSpaceInBytes / 1GB, 2).ToString() + "GB"
         }
         else { "Unknown" }
     }
@@ -1381,10 +1381,10 @@ function New-HTMLReport {
 
     # Build HTML content
     $HTMLContent =     if ($IncludeTags) {
-        $HTMLContent += "            Included Scope Tags: $([System.Net.WebUtility]::HtmlEncode(($IncludeTags -join ', ')))<br>`n"
+        $HTMLContent += "           Included Scope Tags: $([System.Net.WebUtility]::HtmlEncode(($IncludeTags -join ', ')))<br>`n"
     }
     if ($ExcludeTags) {
-        $HTMLContent += "            Excluded Scope Tags: $([System.Net.WebUtility]::HtmlEncode(($ExcludeTags -join ', ')))<br>`n"
+        $HTMLContent += "           Excluded Scope Tags: $([System.Net.WebUtility]::HtmlEncode(($ExcludeTags -join ', ')))<br>`n"
     }
 
     $HTMLContent += @"
@@ -1424,7 +1424,7 @@ function New-HTMLReport {
 
     foreach ($Platform in $DevicesByPlatform) {
         $EncodedPlatformName = [System.Net.WebUtility]::HtmlEncode($Platform.Name)
-        $HTMLContent += "                    <option value=`"$EncodedPlatformName`">$EncodedPlatformName</option>`n"
+        $HTMLContent += "                   <option value=`"$EncodedPlatformName`">$EncodedPlatformName</option>`n"
     }
 
     $HTMLContent += @"
@@ -1447,7 +1447,7 @@ function New-HTMLReport {
 
     foreach ($ScopeTag in $DevicesByScopeTag | Sort-Object Name) {
         $EncodedScopeTagName = [System.Net.WebUtility]::HtmlEncode($ScopeTag.Name)
-        $HTMLContent += "                    <option value=`"$EncodedScopeTagName`">$EncodedScopeTagName ($($ScopeTag.Count))</option>`n"
+        $HTMLContent += "                   <option value=`"$EncodedScopeTagName`">$EncodedScopeTagName ($($ScopeTag.Count))</option>`n"
     }
 
     $HTMLContent += @"
@@ -1590,7 +1590,7 @@ function New-HTMLReport {
     # Write HTML file
     try {
         $HTMLContent | Out-File -FilePath $ReportPath -Encoding UTF8
-        Write-Information "✓ HTML report saved to: $ReportPath" -InformationAction Continue
+        Write-Information "HTML report saved to: $ReportPath" -InformationAction Continue
     }
     catch {
         Write-Warning "Failed to save HTML report: $($_.Exception.Message)"
@@ -1612,18 +1612,18 @@ try {
 
     Write-Output "Configuration:"
     if ($IncludeTags.Count -gt 0) {
-        Write-Output "  - Include Scope Tags: $($IncludeTags -join ', ')"
+        Write-Output " - Include Scope Tags: $($IncludeTags -join ', ')"
     }
     if ($ExcludeTags.Count -gt 0) {
-        Write-Output "  - Exclude Scope Tags: $($ExcludeTags -join ', ')"
+        Write-Output " - Exclude Scope Tags: $($ExcludeTags -join ', ')"
     }
-    Write-Output "  - Platform filter: $Platform"
-    Write-Output "  - Compliance filter: $ComplianceState"
+    Write-Output " - Platform filter: $Platform"
+    Write-Output " - Compliance filter: $ComplianceState"
 
     # Fetch all scope tag details upfront
     Write-Output "Fetching scope tag details..."
     $ScopeTagCache = Get-AllScopeTagDetail
-    Write-Output "✓ Retrieved $($ScopeTagCache.Count) scope tags"
+    Write-Output "Retrieved $($ScopeTagCache.Count) scope tags"
 
     # Build the API URI with platform filter using beta endpoint for full device details
     $BaseUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices"
@@ -1649,7 +1649,7 @@ try {
     # Retrieve all managed devices
     Write-Output "Retrieving managed devices from Intune..."
     $AllDevices = Get-MgGraphAllPages -Uri $Uri
-    Write-Output "✓ Retrieved $($AllDevices.Count) devices"
+    Write-Output "Retrieved $($AllDevices.Count) devices"
 
     # Process devices
     Write-Output "Processing devices..."
@@ -1688,7 +1688,7 @@ try {
     }
 
     # Display results
-    Write-Output "✓ Processing completed"
+    Write-Output "Processing completed"
     Write-Output ""
     Write-Output "========================================"
     Write-Output "DEVICE REPORT BY SCOPE TAG"
@@ -1703,7 +1703,7 @@ try {
         $ScopeTagSummary = $FilteredDevices | Group-Object ScopeTags | Sort-Object Count -Descending
         Write-Output "Devices by Scope Tag:"
         foreach ($Group in $ScopeTagSummary) {
-            Write-Output "  - $($Group.Name): $($Group.Count) devices"
+            Write-Output " - $($Group.Name): $($Group.Count) devices"
         }
         Write-Output ""
 
@@ -1731,7 +1731,7 @@ try {
         # Export to CSV
         try {
             $FilteredDevices | Export-Csv -Path $CSVPath -NoTypeInformation -Encoding utf8
-            Write-Output "✓ CSV report saved to: $CSVPath"
+            Write-Output "CSV report saved to: $CSVPath"
         }
         catch {
             Write-Warning "Failed to export CSV: $($_.Exception.Message)"
@@ -1744,7 +1744,7 @@ try {
         Write-Output "No devices found matching the specified criteria."
     }
 
-    Write-Output "✓ Script completed successfully"
+    Write-Output "Script completed successfully"
 }
 catch {
     Write-Error "Script failed: $($_.Exception.Message)"
@@ -1754,7 +1754,7 @@ finally {
     # Disconnect from Microsoft Graph
     try {
         Disconnect-MgGraph | Out-Null
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         # Ignore disconnection errors
