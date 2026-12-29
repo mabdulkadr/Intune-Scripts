@@ -59,6 +59,8 @@ Restart-ComputerForced
 
 # 📜 Scripts Included
 
+> **⚠️ Caution:** The remediation in this package restarts the computer by design. Assign it only to device groups where an enforced restart is acceptable, warn users in advance where possible, and test on a pilot group first. The detection script only checks state and never restarts anything.
+
 ## 🔎 Detection Script
 
 **File**

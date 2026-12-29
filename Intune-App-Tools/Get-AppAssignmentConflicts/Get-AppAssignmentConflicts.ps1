@@ -288,7 +288,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch [System.Exception] {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -309,7 +309,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch [System.Exception] {
     Write-Error "Module initialization failed: $_"
@@ -336,7 +336,7 @@ try {
             $credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $ClientId, $secureSecret
             Connect-MgGraph -TenantId $TenantId -ClientId $ClientId -ClientSecretCredential $credential -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph (app-only)"
+        Write-Output "Successfully connected to Microsoft Graph (app-only)"
     }
     else {
         Write-Output "Connecting to Microsoft Graph..."
@@ -346,7 +346,7 @@ try {
         else {
             Connect-MgGraph -Scopes $scopes -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph"
+        Write-Output "Successfully connected to Microsoft Graph"
     }
 }
 catch [System.Exception] {
@@ -438,7 +438,7 @@ try {
     $apps = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps?`$expand=assignments"
 
     $assignedApps = @($apps | Where-Object { @($_.assignments).Count -gt 0 })
-    Write-Output "✓ Found $($assignedApps.Count) apps with assignments (of $(@($apps).Count) total)"
+    Write-Output "Found $($assignedApps.Count) apps with assignments (of $(@($apps).Count) total)"
 
     [System.Collections.Generic.List[Object]]$conflicts = @()
 
@@ -529,10 +529,10 @@ try {
         foreach ($conflictGroup in ($conflicts | Group-Object -Property ConflictType | Sort-Object Name)) {
             Write-Output "`n[$($conflictGroup.Name)] $($conflictGroup.Count) finding(s)"
             foreach ($row in ($conflictGroup.Group | Sort-Object AppName)) {
-                $line = "  $($row.AppName)"
-                if ($row.Group) { $line += " | group: $($row.Group)" }
+                $line = " $($row.AppName)"
+                if ($row.Group) { $line += "| group: $($row.Group)" }
                 Write-Output $line
-                Write-Output "    $($row.Details)"
+                Write-Output "   $($row.Details)"
             }
         }
     }
@@ -548,7 +548,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "App_Assignment_Conflicts_$timestamp.csv"
         $conflicts | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 }
 catch {
@@ -558,7 +558,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

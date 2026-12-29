@@ -57,6 +57,8 @@ Stop-ComputerImmediate
 
 # 📜 Scripts Included
 
+> **⚠️ Caution:** The remediation in this package shuts the computer down by design. Assign it only where an immediate shutdown is intended (for example, kiosk or lab scenarios), and test on a pilot device first. The detection script only checks state and never shuts anything down.
+
 ## 🔎 Detection Script
 
 **File**
