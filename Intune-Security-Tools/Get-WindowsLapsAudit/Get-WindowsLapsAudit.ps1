@@ -305,7 +305,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -321,7 +321,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Log -Message "Module initialization failed: $_" -Level 'ERROR'
@@ -363,7 +363,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
     Write-Log -Message "Connected to Microsoft Graph" -Level 'SUCCESS'
 }
 catch {
@@ -425,11 +425,11 @@ Set-Alias -Name Get-MgGraphAllPages -Value Get-MgGraphAllPage -Scope Global
 try {
     Write-Output "Retrieving Windows LAPS credential records..."
     $lapsRecords = Get-MgGraphAllPage -Uri "https://graph.microsoft.com/beta/directory/deviceLocalCredentials?`$select=id,deviceName,lastBackupDateTime"
-    Write-Output "✓ Found $(@($lapsRecords).Count) escrowed LAPS records"
+    Write-Output "Found $(@($lapsRecords).Count) escrowed LAPS records"
 
     Write-Output "Retrieving Intune Windows devices..."
     $windowsDevices = Get-MgGraphAllPage -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices?`$filter=operatingSystem eq 'Windows'&`$select=id,deviceName,azureADDeviceId,lastSyncDateTime,userPrincipalName"
-    Write-Output "✓ Found $(@($windowsDevices).Count) Windows devices"
+    Write-Output "Found $(@($windowsDevices).Count) Windows devices"
 
     # LAPS record id is the Entra device ID; index for the cross-reference
     $lapsByDeviceId = @{}
@@ -487,8 +487,8 @@ try {
 
         if ($statusName -ne "Healthy") {
             foreach ($row in ($statusDevices | Sort-Object DeviceName)) {
-                $line = "  $($row.DeviceName) | $($row.User)"
-                if ($row.LastBackup) { $line += " | last backup: $($row.LastBackup) ($($row.PasswordAgeDays) days)" }
+                $line = " $($row.DeviceName) | $($row.User)"
+                if ($row.LastBackup) { $line += "| last backup: $($row.LastBackup) ($($row.PasswordAgeDays) days)" }
                 Write-Output $line
             }
         }
@@ -511,7 +511,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Windows_LAPS_Audit_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
         Write-Log -Message "CSV report saved: $csvPath" -Level 'INFO'
     }
 }
@@ -523,7 +523,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
