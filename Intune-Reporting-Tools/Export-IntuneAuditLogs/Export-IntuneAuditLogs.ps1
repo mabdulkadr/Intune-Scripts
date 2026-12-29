@@ -837,7 +837,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -1195,7 +1195,7 @@ function Format-AuditEntry {
     }
 
     $actor = if ($Entry.actor.userPrincipalName) { $Entry.actor.userPrincipalName } else { $Entry.actor.applicationDisplayName }
-    $result = if ($Entry.activityResult -eq "Success") { "✓" } else { "✗" }
+    $result = if ($Entry.activityResult -eq "Success") { "" } else { "" }
     $resultColor = if ($Entry.activityResult -eq "Success") { "Green" } else { "Red" }
 
     # Extract resource information
@@ -1206,7 +1206,7 @@ function Format-AuditEntry {
             $resources.Add($resource.displayName)
         }
     }
-    $resourceText = if ($resources.Count -gt 0) { $resources -join ", " } else { "N/A" }
+    $resourceText = if ($resources.Count -gt 0) { $resources -join ", "} else { "N/A" }
 
     # Build output
     $output = @{
@@ -1235,10 +1235,10 @@ function Export-AuditToHtml {
         <div class="filters">
             <strong>Applied Filters:</strong>
 "@
-        if ($FilterByUser) { $htmlContent += " User: $FilterByUser |" }
-        if ($FilterByActivity) { $htmlContent += " Activity: $FilterByActivity |" }
-        if ($FilterByCategory -ne "All") { $htmlContent += " Category: $FilterByCategory |" }
-        $htmlContent = $htmlContent.TrimEnd(" |") + "</div>"
+        if ($FilterByUser) { $htmlContent += "User: $FilterByUser |" }
+        if ($FilterByActivity) { $htmlContent += "Activity: $FilterByActivity |" }
+        if ($FilterByCategory -ne "All") { $htmlContent += "Category: $FilterByCategory |" }
+        $htmlContent = $htmlContent.TrimEnd("|") + "</div>"
     }
 
     $htmlContent += @"
@@ -1313,7 +1313,7 @@ try {
 
     # Construct URI
     $baseUri = "https://graph.microsoft.com/beta/deviceManagement/auditEvents"
-    $filterQuery = $filters -join " and "
+    $filterQuery = $filters -join "and "
     $uri = "$baseUri`?`$filter=$filterQuery&`$orderby=activityDateTime desc"
 
     if ($NumberOfEntries -lt 100) {
@@ -1325,7 +1325,7 @@ try {
     # Get audit events
     $auditEvents = Get-MgGraphAllPages -Uri $uri -Top $NumberOfEntries
 
-    Write-Output "✓ Retrieved $($auditEvents.Count) audit entries"
+    Write-Output "Retrieved $($auditEvents.Count) audit entries"
 
     # Apply additional filters
     if ($FilterByUser) {
@@ -1359,20 +1359,20 @@ try {
         Write-Output "No audit entries found matching the specified criteria."
     }
     else {
-        Write-Output "`n📋 INTUNE AUDIT LOG ENTRIES"
+        Write-Output "`nINTUNE AUDIT LOG ENTRIES"
         Write-Output ("=" * 80)
 
         foreach ($entry in $formattedEntries) {
             Write-Output "`n[$($entry.Timestamp)] $($entry.ResultSymbol) $($entry.Activity)"
 
-            Write-Output "   Actor: $($entry.Actor)"
+            Write-Output "  Actor: $($entry.Actor)"
 
-            Write-Output "   Category: $($entry.Category)"
+            Write-Output "  Category: $($entry.Category)"
 
-            Write-Output "   Resources: $($entry.Resources)"
+            Write-Output "  Resources: $($entry.Resources)"
 
             if ($DetailedView -and $entry.OperationType) {
-                Write-Output "   Operation: $($entry.OperationType)"
+                Write-Output "  Operation: $($entry.OperationType)"
             }
         }
 
@@ -1394,13 +1394,13 @@ try {
         $csvPath = Join-Path $OutputPath "Intune_Audit_Log_$timestamp.csv"
         $formattedEntries | Select-Object Timestamp, Actor, Activity, Category, Resources, Result |
         Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 
     if ($ExportToHtml) {
         $htmlPath = Join-Path $OutputPath "Intune_Audit_Log_$timestamp.html"
         Export-AuditToHtml -AuditEntries $formattedEntries -FilePath $htmlPath
-        Write-Output "✓ HTML report saved: $htmlPath"
+        Write-Output "HTML report saved: $htmlPath"
 
         if ($OpenReport) {
             try {
@@ -1422,7 +1422,7 @@ catch {
 finally {
     try {
         Disconnect-MgGraph | Out-Null
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
