@@ -310,7 +310,7 @@ function Initialize-RequiredModule {
                     $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                     Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                    Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                    Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
                 }
                 catch {
                     throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -335,7 +335,7 @@ if (-not $IsAzureAutomation) {
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -IsAutomationEnvironment $IsAzureAutomation -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -360,7 +360,7 @@ try {
         )
         Connect-MgGraphCommunity -Scopes $Scopes -NoWelcome -ErrorAction Stop
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -465,7 +465,7 @@ try {
 
     # The collection mixes event types; enrollment failures carry failureCategory
     $enrollmentEvents = @($events | Where-Object { $_.'@odata.type' -like "*enrollmentTroubleshootingEvent" -or $_.failureCategory })
-    Write-Output "✓ Found $($enrollmentEvents.Count) enrollment events (of $(@($events).Count) troubleshooting events)"
+    Write-Output "Found $($enrollmentEvents.Count) enrollment events (of $(@($events).Count) troubleshooting events)"
 
     [System.Collections.Generic.List[Object]]$report = @()
 
@@ -505,7 +505,7 @@ try {
                     EnrollmentState = $autopilotEvent.enrollmentState
                 })
         }
-        Write-Output "✓ Found $($autopilotReport.Count) Autopilot events in the window"
+        Write-Output "Found $($autopilotReport.Count) Autopilot events in the window"
     }
 
     # ----- Display results -----
@@ -521,13 +521,13 @@ try {
         foreach ($categoryGroup in ($report | Group-Object -Property FailureCategory | Sort-Object Count -Descending)) {
             $categoryLabel = if ($categoryGroup.Name) { $categoryGroup.Name } else { "uncategorized" }
             Write-Output "`n[$categoryLabel] $($categoryGroup.Count) failure(s)"
-            Write-Output "  Explanation: $(Get-FailureExplanation -FailureCategory $categoryGroup.Name)"
+            Write-Output " Explanation: $(Get-FailureExplanation -FailureCategory $categoryGroup.Name)"
 
             foreach ($row in ($categoryGroup.Group | Sort-Object EventTime -Descending)) {
-                $detail = "  $($row.EventTime) | $($row.User) | $($row.OperatingSystem) $($row.OsVersion) | $($row.EnrollmentType)"
+                $detail = " $($row.EventTime) | $($row.User) | $($row.OperatingSystem) $($row.OsVersion) | $($row.EnrollmentType)"
                 Write-Output $detail
                 if ($row.FailureReason) {
-                    Write-Output "    Reason: $($row.FailureReason)"
+                    Write-Output "   Reason: $($row.FailureReason)"
                 }
             }
         }
@@ -537,7 +537,7 @@ try {
         Write-Output "`nAUTOPILOT DEPLOYMENT EVENTS"
         Write-Output ("=" * 50)
         foreach ($row in ($autopilotReport | Sort-Object DeploymentStart -Descending)) {
-            Write-Output "  $($row.DeploymentStart) | $($row.SerialNumber) | state: $($row.DeploymentState) | $($row.UserPrincipal)"
+            Write-Output " $($row.DeploymentStart) | $($row.SerialNumber) | state: $($row.DeploymentState) | $($row.UserPrincipal)"
         }
     }
 
@@ -552,12 +552,12 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Enrollment_Failures_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
 
         if ($IncludeAutopilotEvents -and $autopilotReport.Count -gt 0) {
             $autopilotCsvPath = Join-Path $OutputPath "Autopilot_Events_$timestamp.csv"
             $autopilotReport | Export-Csv -Path $autopilotCsvPath -NoTypeInformation -Encoding UTF8
-            Write-Output "✓ CSV report saved: $autopilotCsvPath"
+            Write-Output "CSV report saved: $autopilotCsvPath"
         }
     }
 }
@@ -568,7 +568,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
