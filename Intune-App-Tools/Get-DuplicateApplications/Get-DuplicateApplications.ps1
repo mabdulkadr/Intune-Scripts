@@ -742,7 +742,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -974,7 +974,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch [System.Exception] {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -993,7 +993,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch [System.Exception] {
     Write-Error "Module initialization failed: $_"
@@ -1019,7 +1019,7 @@ try {
             $credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $ClientId, $secureSecret
             Connect-MgGraph -TenantId $TenantId -ClientId $ClientId -ClientSecretCredential $credential -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph (app-only)"
+        Write-Output "Successfully connected to Microsoft Graph (app-only)"
     }
     else {
         Write-Output "Connecting to Microsoft Graph..."
@@ -1029,7 +1029,7 @@ try {
         else {
             Connect-MgGraph -Scopes $scopes -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph"
+        Write-Output "Successfully connected to Microsoft Graph"
     }
 }
 catch [System.Exception] {
@@ -1117,7 +1117,7 @@ try {
     # return @odata.type
     $appsUri = "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps?`$select=id,displayName,publisher,description,createdDateTime,lastModifiedDateTime"
     $intuneApps = Get-MgGraphAllPages -Uri $appsUri
-    Write-Output "`n✓ Found $($intuneApps.Count) Intune applications"
+    Write-Output "`nFound $($intuneApps.Count) Intune applications"
 
     # Create application inventory array
     $applicationInventory = @()
@@ -1202,12 +1202,12 @@ try {
     # Sort duplicates by app count (descending)
     $duplicateGroups = $duplicateGroups | Sort-Object AppCount -Descending
 
-    Write-Output "✓ Found $($duplicateGroups.Count) duplicate application groups:"
+    Write-Output "Found $($duplicateGroups.Count) duplicate application groups:"
 
     # Display duplicate app names in console
     if ($duplicateGroups.Count -gt 0) {
         foreach ($duplicate in $duplicateGroups) {
-            Write-Output "  • $($duplicate.OriginalNames) ($($duplicate.DuplicateType))"
+            Write-Output " • $($duplicate.OriginalNames) ($($duplicate.DuplicateType))"
         }
     }
 
@@ -1242,7 +1242,7 @@ try {
     # Export to CSV
     try {
         $csvData | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
     catch {
         Write-Error "Failed to save CSV report: $($_.Exception.Message)"
@@ -1253,7 +1253,7 @@ try {
         $htmlContent =         if ($duplicateGroups.Count -eq 0) {
             $htmlContent += @"
     <div class="no-duplicates">
-        <h2>🎉 No Duplicate Applications Found!</h2>
+        <h2> No Duplicate Applications Found!</h2>
         <p>Your environment appears to be clean of duplicate applications based on the current criteria.</p>
     </div>
 "@
@@ -1297,13 +1297,13 @@ try {
 "@
 
         $htmlContent | Out-File -FilePath $htmlPath -Encoding UTF8
-        Write-Output "✓ HTML report saved: $htmlPath"
+        Write-Output "HTML report saved: $htmlPath"
     }
     catch {
         Write-Error "Failed to generate HTML report: $($_.Exception.Message)"
     }
 
-    Write-Output "✓ Duplicate applications analysis completed successfully"
+    Write-Output "Duplicate applications analysis completed successfully"
 }
 catch {
     Write-Error "Script failed: $($_.Exception.Message)"
