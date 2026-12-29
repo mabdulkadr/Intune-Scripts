@@ -357,7 +357,7 @@ Import-AzAutomationModule -AutomationAccountName "YourAccount" -ResourceGroupNam
 
                     Write-Information "Installing '$ModuleName' in scope '$scope'..." -InformationAction Continue
                     Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                    Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                    Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
                 }
                 catch {
                     throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -369,7 +369,7 @@ Import-AzAutomationModule -AutomationAccountName "YourAccount" -ResourceGroupNam
         try {
             Write-Verbose "Importing module: $ModuleName"
             Import-Module -Name $ModuleName -Force -ErrorAction Stop
-            Write-Verbose "✓ Successfully imported '$ModuleName'"
+            Write-Verbose "Successfully imported '$ModuleName'"
         }
         catch {
             throw "Failed to import module '$ModuleName': $($_.Exception.Message)"
@@ -382,7 +382,7 @@ $RequiredModuleList = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModuleList -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Log -Message "Module initialization failed: $_" -Level 'ERROR'
@@ -425,7 +425,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
     Write-Log -Message "Connected to Microsoft Graph" -Level 'SUCCESS'
 }
 catch {
@@ -677,15 +677,15 @@ try {
 
         # Display result
         $statusSymbol = switch ($rotationResult.Status) {
-            "Success" { "✓" }
-            "Failed" { "✗" }
-            "Error" { "✗" }
+            "Success" { "" }
+            "Failed" { "" }
+            "Error" { "" }
             "Skipped" { "⊘" }
             "Test Mode" { "ℹ" }
             default { "-" }
         }
 
-        Write-Output "  $statusSymbol Status: $($rotationResult.Status) - $($rotationResult.Message)"
+        Write-Output " $statusSymbol Status: $($rotationResult.Status) - $($rotationResult.Message)"
 
         # Add additional device information to result
         $rotationResult | Add-Member -MemberType NoteProperty -Name "SerialNumber" -Value $device.serialNumber
@@ -723,13 +723,13 @@ try {
         $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
         $csvPath = Join-Path $OutputPath "LAPS-Rotation-Report-$timestamp.csv"
         $results | Export-Csv -Path $csvPath -NoTypeInformation -Encoding utf8
-        Write-Output "✓ Results exported to: $csvPath"
+        Write-Output "Results exported to: $csvPath"
 
         # Also export failed devices separately if any
         if ($failedCount -gt 0) {
             $failedPath = Join-Path $OutputPath "LAPS-Rotation-Failed-$timestamp.csv"
             $results | Where-Object { $_.Status -in @("Failed", "Error") } | Export-Csv -Path $failedPath -NoTypeInformation -Encoding utf8
-            Write-Output "✓ Failed devices exported to: $failedPath"
+            Write-Output "Failed devices exported to: $failedPath"
         }
     }
 
@@ -741,7 +741,7 @@ try {
             Format-Table -AutoSize
     }
 
-    Write-Output "✓ LAPS password rotation completed"
+    Write-Output "LAPS password rotation completed"
     Write-Log -Message "LAPS password rotation completed - success: $successCount, failed: $failedCount, skipped: $skippedCount, total: $processedCount" -Level 'SUCCESS'
 }
 catch {
