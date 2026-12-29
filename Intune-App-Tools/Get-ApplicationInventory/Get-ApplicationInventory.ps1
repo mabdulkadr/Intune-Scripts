@@ -777,7 +777,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -1017,7 +1017,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch [System.Exception] {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -1036,7 +1036,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch [System.Exception] {
     Write-Error "Module initialization failed: $_"
@@ -1062,7 +1062,7 @@ try {
             $credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $ClientId, $secureSecret
             Connect-MgGraph -TenantId $TenantId -ClientId $ClientId -ClientSecretCredential $credential -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph (app-only)"
+        Write-Output "Successfully connected to Microsoft Graph (app-only)"
     }
     else {
         Write-Output "Connecting to Microsoft Graph..."
@@ -1072,7 +1072,7 @@ try {
         else {
             Connect-MgGraph -Scopes $scopes -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph"
+        Write-Output "Successfully connected to Microsoft Graph"
     }
 }
 catch [System.Exception] {
@@ -1196,7 +1196,7 @@ try {
         $devicesUri += "&`$top=$pageSize"
     }
     $devices = Get-MgGraphAllPages -Uri $devicesUri -MaxResults $MaxDevices
-    Write-Output "`n✓ Found $($devices.Count) managed devices"
+    Write-Output "`nFound $($devices.Count) managed devices"
 
     # Build a metadata lookup from the aggregate detectedApps endpoint. The
     # per-device $expand=detectedApps response omits publisher (null), platform
@@ -1209,7 +1209,7 @@ try {
             $detectedAppLookup[$detectedApp.id] = $detectedApp
         }
     }
-    Write-Output "✓ Loaded metadata for $($detectedAppLookup.Count) detected applications"
+    Write-Output "Loaded metadata for $($detectedAppLookup.Count) detected applications"
 
     # Create application inventory array
     $applicationInventory = @()
@@ -1359,7 +1359,7 @@ try {
     # Export to CSV
     try {
         $applicationInventory | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
     catch {
         Write-Error "Failed to save CSV report: $($_.Exception.Message)"
@@ -1370,11 +1370,11 @@ try {
         $htmlContent =         # Add filter information if filters were applied
         if ($FilterByPublisher -or $FilterByAppName -or $IncludeSystemApps -or $MaxDevices -gt 0) {
             $htmlContent += "<div class='filter-info'><strong>Applied Filters:</strong> "
-            if ($FilterByPublisher) { $htmlContent += "Publisher: $FilterByPublisher | " }
-            if ($FilterByAppName) { $htmlContent += "Application: $FilterByAppName | " }
-            if ($IncludeSystemApps) { $htmlContent += "Including System Apps | " }
-            if ($MaxDevices -gt 0) { $htmlContent += "Max Devices: $MaxDevices | " }
-            $htmlContent = $htmlContent.TrimEnd(" | ") + "</div>"
+            if ($FilterByPublisher) { $htmlContent += "Publisher: $FilterByPublisher | "}
+            if ($FilterByAppName) { $htmlContent += "Application: $FilterByAppName | "}
+            if ($IncludeSystemApps) { $htmlContent += "Including System Apps | "}
+            if ($MaxDevices -gt 0) { $htmlContent += "Max Devices: $MaxDevices | "}
+            $htmlContent = $htmlContent.TrimEnd("| ") + "</div>"
         }
 
         $htmlContent += @"
@@ -1470,7 +1470,7 @@ try {
 "@
 
         $htmlContent | Out-File -FilePath $htmlPath -Encoding UTF8
-        Write-Output "✓ HTML report saved: $htmlPath"
+        Write-Output "HTML report saved: $htmlPath"
 
         if ($OpenReport) {
             try {
@@ -1487,7 +1487,7 @@ try {
 
     # Display summary
     Write-Output ""
-    Write-Output "📱 APPLICATION INVENTORY SUMMARY"
+    Write-Output "APPLICATION INVENTORY SUMMARY"
     Write-Output "================================="
     Write-Output "Total Application Instances: $totalApplications"
     Write-Output "Unique Applications: $uniqueApplications"
@@ -1497,15 +1497,15 @@ try {
     if ($topApplications.Count -gt 0) {
         Write-Output "`nTop 5 Most Common Applications:"
         $topApplications | Select-Object -First 5 | ForEach-Object {
-            Write-Output "  • $($_.ApplicationName): $($_.DeviceCount) devices"
+            Write-Output " • $($_.ApplicationName): $($_.DeviceCount) devices"
         }
     }
 
     Write-Output "`nReports saved to:"
-    Write-Output "📄 CSV: $csvPath"
-    Write-Output "🌐 HTML: $htmlPath"
+    Write-Output "CSV: $csvPath"
+    Write-Output "HTML: $htmlPath"
 
-    Write-Output "`n🎉 Application inventory report generation completed successfully!"
+    Write-Output "`nApplication inventory report generation completed successfully!"
 }
 catch {
     Write-Error "Script execution failed: $($_.Exception.Message)"
@@ -1515,7 +1515,7 @@ finally {
     # Disconnect from Microsoft Graph
     try {
         Disconnect-MgGraph | Out-Null
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         # Ignore disconnection errors - this is expected behavior when already disconnected
