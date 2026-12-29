@@ -386,7 +386,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose '✓ All required modules are available'
+    Write-Verbose ' All required modules are available'
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -480,7 +480,7 @@ function Invoke-DeviceRestart {
     try {
         $restartUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices('$DeviceId')/rebootNow"
         Invoke-MgGraphRequest -Uri $restartUri -Method POST
-        Write-Information "✓ Restart triggered successfully for device: $DeviceName" -InformationAction Continue
+        Write-Information "Restart triggered successfully for device: $DeviceName" -InformationAction Continue
         return $true
     }
     catch {
@@ -489,15 +489,15 @@ function Invoke-DeviceRestart {
             Start-Sleep -Seconds 60
             try {
                 Invoke-MgGraphRequest -Uri $restartUri -Method POST
-                Write-Information "✓ Restart triggered successfully for device: $DeviceName" -InformationAction Continue
+                Write-Information "Restart triggered successfully for device: $DeviceName" -InformationAction Continue
                 return $true
             }
             catch {
-                Write-Information "✗ Failed to restart device $DeviceName after retry: $($_.Exception.Message)" -InformationAction Continue
+                Write-Information "Failed to restart device $DeviceName after retry: $($_.Exception.Message)" -InformationAction Continue
                 return $false
             }
         }
-        Write-Information "✗ Failed to restart device $DeviceName : $($_.Exception.Message)" -InformationAction Continue
+        Write-Information "Failed to restart device $DeviceName : $($_.Exception.Message)" -InformationAction Continue
         return $false
     }
 }
@@ -521,14 +521,14 @@ function Get-DevicesByEntraGroup {
         }
 
         $group = $groups[0]
-        Write-Information "✓ Found group: $($group.displayName) (ID: $($group.id))" -InformationAction Continue
+        Write-Information "Found group: $($group.displayName) (ID: $($group.id))" -InformationAction Continue
 
         # Get group members
         Write-Information 'Retrieving group members...' -InformationAction Continue
         $membersUri = "https://graph.microsoft.com/beta/groups/$($group.id)/members"
         $members = @(Get-MgGraphAllPages -Uri $membersUri)
 
-        Write-Information "✓ Found $($members.Count) members in group" -InformationAction Continue
+        Write-Information "Found $($members.Count) members in group" -InformationAction Continue
 
         # Get all managed devices
         Write-Information 'Retrieving managed devices...' -InformationAction Continue
@@ -553,7 +553,7 @@ function Get-DevicesByEntraGroup {
             }
         }
 
-        Write-Information "✓ Found $($targetDevices.Count) devices belonging to group members" -InformationAction Continue
+        Write-Information "Found $($targetDevices.Count) devices belonging to group members" -InformationAction Continue
         return $targetDevices
     }
     catch {
@@ -577,11 +577,11 @@ function Show-DeviceDetail {
         }
 
         Write-Information "Device: $($device.deviceName)" -InformationAction Continue
-        Write-Information "  User: $($device.userPrincipalName)" -InformationAction Continue
-        Write-Information "  OS: $($device.operatingSystem) $($device.osVersion)" -InformationAction Continue
-        Write-Information "  Model: $($device.model)" -InformationAction Continue
-        Write-Information "  Last Seen: $lastSeen" -InformationAction Continue
-        Write-Information "  ID: $($device.id)" -InformationAction Continue
+        Write-Information " User: $($device.userPrincipalName)" -InformationAction Continue
+        Write-Information " OS: $($device.operatingSystem) $($device.osVersion)" -InformationAction Continue
+        Write-Information " Model: $($device.model)" -InformationAction Continue
+        Write-Information " Last Seen: $lastSeen" -InformationAction Continue
+        Write-Information " ID: $($device.id)" -InformationAction Continue
         Write-Information "" -InformationAction Continue
     }
 }
@@ -611,7 +611,7 @@ try {
                 $matchingDevices = $allDevices | Where-Object { $_.deviceName -eq $deviceName }
                 if ($matchingDevices) {
                     $targetDevices += $matchingDevices
-                    Write-Output "✓ Found device: $deviceName"
+                    Write-Output "Found device: $deviceName"
                 }
                 else {
                     Write-Warning "Device not found: $deviceName"
@@ -626,7 +626,7 @@ try {
                     $deviceUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$deviceId`?`$select=id,deviceName,azureADDeviceId,userPrincipalName,operatingSystem,osVersion,model,lastSyncDateTime"
                     $device = Invoke-MgGraphRequest -Uri $deviceUri -Method GET
                     $targetDevices += $device
-                    Write-Output "✓ Found device: $($device.deviceName)"
+                    Write-Output "Found device: $($device.deviceName)"
                 }
                 catch {
                     Write-Warning "Device not found with ID: $deviceId"
@@ -654,7 +654,7 @@ try {
     Show-DeviceDetail -Devices $targetDevices
 
     if ($DryRun) {
-        Write-Output "✓ Dry run completed. No restart actions were sent."
+        Write-Output "Dry run completed. No restart actions were sent."
         Write-Log -Message "Dry run completed - no restart actions were sent" -Level 'INFO'
         exit 0
     }
@@ -737,7 +737,7 @@ finally {
     try {
         if (Get-MgContext) {
             $null = Disconnect-MgGraph -ErrorAction SilentlyContinue
-            Write-Output '✓ Disconnected from Microsoft Graph'
+            Write-Output ' Disconnected from Microsoft Graph'
         }
     }
     catch {
