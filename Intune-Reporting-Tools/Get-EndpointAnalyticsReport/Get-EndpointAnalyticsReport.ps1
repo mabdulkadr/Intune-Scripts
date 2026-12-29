@@ -837,7 +837,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -1222,7 +1222,7 @@ try {
         $deviceScoresUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsDeviceScores?`$select=id,deviceName,model,endpointAnalyticsScore,startupPerformanceScore,appReliabilityScore,batteryHealthScore"
         $deviceScores = Get-MgGraphAllPages -Uri $deviceScoresUri
         $allMetrics['DeviceScores'] = $deviceScores
-        Write-Output "✓ Retrieved $($deviceScores.Count) device score records"
+        Write-Output "Retrieved $($deviceScores.Count) device score records"
     }
     catch {
         Write-Log -Message "Failed to retrieve device scores: $($_.Exception.Message)" -Level 'WARNING'
@@ -1240,12 +1240,12 @@ try {
             $startupHistoryUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsDeviceStartupHistory"
             $startupHistory = Get-MgGraphAllPages -Uri $startupHistoryUri
             $allMetrics['StartupHistory'] = $startupHistory
-            Write-Output "✓ Retrieved $($startupHistory.Count) startup history records"
+            Write-Output "Retrieved $($startupHistory.Count) startup history records"
 
             $devicePerformanceUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsDevicePerformance?`$select=id,deviceName,model,manufacturer,coreBootTimeInMs,groupPolicyBootTimeInMs"
             $devicePerformance = Get-MgGraphAllPages -Uri $devicePerformanceUri
             $allMetrics['DevicePerformance'] = $devicePerformance
-            Write-Output "✓ Retrieved $($devicePerformance.Count) device performance records"
+            Write-Output "Retrieved $($devicePerformance.Count) device performance records"
         }
         catch {
             Write-Log -Message "Failed to retrieve startup performance: $($_.Exception.Message)" -Level 'WARNING'
@@ -1265,12 +1265,12 @@ try {
             $appHealthDeviceUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsAppHealthDevicePerformanceDetails"
             $appHealthDevice = Get-MgGraphAllPages -Uri $appHealthDeviceUri
             $allMetrics['AppHealthDevice'] = $appHealthDevice
-            Write-Output "✓ Retrieved $($appHealthDevice.Count) app health device records"
+            Write-Output "Retrieved $($appHealthDevice.Count) app health device records"
 
             $appHealthAppUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsAppHealthApplicationPerformance?`$select=appDisplayName,appCrashCount,activeDeviceCount"
             $appHealthApp = Get-MgGraphAllPages -Uri $appHealthAppUri
             $allMetrics['AppHealthApplication'] = $appHealthApp
-            Write-Output "✓ Retrieved $($appHealthApp.Count) app health application records"
+            Write-Output "Retrieved $($appHealthApp.Count) app health application records"
         }
         catch {
             Write-Log -Message "Failed to retrieve application reliability: $($_.Exception.Message)" -Level 'WARNING'
@@ -1290,12 +1290,12 @@ try {
             $batteryOsUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsBatteryHealthOsPerformance"
             $batteryOs = Get-MgGraphAllPages -Uri $batteryOsUri
             $allMetrics['BatteryOsPerformance'] = $batteryOs
-            Write-Output "✓ Retrieved $($batteryOs.Count) battery OS performance records"
+            Write-Output "Retrieved $($batteryOs.Count) battery OS performance records"
 
             $batteryDeviceUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsBatteryHealthDevicePerformance?`$select=id,deviceName,model,deviceBatteryHealthScore,maxCapacityPercentage,batteryAgeInDays"
             $batteryDevice = Get-MgGraphAllPages -Uri $batteryDeviceUri
             $allMetrics['BatteryDevicePerformance'] = $batteryDevice
-            Write-Output "✓ Retrieved $($batteryDevice.Count) battery device performance records"
+            Write-Output "Retrieved $($batteryDevice.Count) battery device performance records"
         }
         catch {
             Write-Log -Message "Failed to retrieve battery health: $($_.Exception.Message)" -Level 'WARNING'
@@ -1315,7 +1315,7 @@ try {
             $wfaUri = "https://graph.microsoft.com/beta/deviceManagement/userExperienceAnalyticsWorkFromAnywhereMetrics('allDevices')/metricDevices"
             $wfaMetrics = Get-MgGraphAllPages -Uri $wfaUri
             $allMetrics['WorkFromAnywhere'] = $wfaMetrics
-            Write-Output "✓ Retrieved $($wfaMetrics.Count) work from anywhere records"
+            Write-Output "Retrieved $($wfaMetrics.Count) work from anywhere records"
         }
         catch {
             Write-Log -Message "Failed to retrieve work from anywhere metrics: $($_.Exception.Message)" -Level 'WARNING'
@@ -1342,7 +1342,7 @@ try {
             $csvPath = Join-Path $OutputPath "EndpointAnalytics_${key}_$timestamp.csv"
             try {
                 $allMetrics[$key] | Export-Csv -Path $csvPath -NoTypeInformation -Encoding utf8
-                Write-Output "✓ Exported $key to: $csvPath"
+                Write-Output "Exported $key to: $csvPath"
             }
             catch {
                 Write-Log -Message "Failed to export $key to CSV: $($_.Exception.Message)" -Level 'WARNING'
@@ -1359,7 +1359,7 @@ try {
                 $jsonPath = Join-Path $OutputPath "EndpointAnalytics_${key}_$timestamp.json"
                 try {
                     $allMetrics[$key] | ConvertTo-Json -Depth 10 | Out-File -FilePath $jsonPath -Encoding utf8
-                    Write-Output "✓ Exported $key to: $jsonPath"
+                    Write-Output "Exported $key to: $jsonPath"
                 }
                 catch {
                     Write-Log -Message "Failed to export $key to JSON: $($_.Exception.Message)" -Level 'WARNING'
@@ -1550,14 +1550,14 @@ try {
     $htmlPath = Join-Path $OutputPath "EndpointAnalytics_Summary_$timestamp.html"
     try {
         $htmlContent | Out-File -FilePath $htmlPath -Encoding utf8
-        Write-Output "✓ HTML summary report saved: $htmlPath"
+        Write-Output "HTML summary report saved: $htmlPath"
     }
     catch {
         Write-Log -Message "Failed to generate HTML report: $($_.Exception.Message)" -Level 'WARNING'
         Write-Warning "Failed to generate HTML report: $($_.Exception.Message)"
     }
 
-    Write-Output "`n✓ Endpoint Analytics report generation completed successfully!"
+    Write-Output "`nEndpoint Analytics report generation completed successfully!"
     Write-Output "Reports saved to: $OutputPath"
     Write-Log -Message "Endpoint Analytics report generation completed successfully - reports saved to: $OutputPath" -Level 'SUCCESS'
 }
@@ -1569,7 +1569,7 @@ catch {
 finally {
     try {
         Disconnect-MgGraph | Out-Null
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed (may have already been disconnected)"
