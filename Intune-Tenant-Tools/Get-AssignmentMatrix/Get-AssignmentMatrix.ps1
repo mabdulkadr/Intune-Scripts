@@ -322,7 +322,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -338,7 +338,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -381,7 +381,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -525,7 +525,7 @@ try {
         foreach ($filter in $filters) {
             $filterLookup[$filter.id] = $filter.displayName
         }
-        Write-Output "✓ Loaded $(@($filters).Count) assignment filters"
+        Write-Output "Loaded $(@($filters).Count) assignment filters"
     }
     catch {
         Write-Warning "Could not load assignment filters, filter names will show as IDs: $($_.Exception.Message)"
@@ -581,7 +581,7 @@ try {
             }
         }
 
-        Write-Output "✓ $($surface.Label): $(@($objects).Count) objects"
+        Write-Output "$($surface.Label): $(@($objects).Count) objects"
     }
 
     # Display results grouped by surface
@@ -596,9 +596,9 @@ try {
         foreach ($row in ($surfaceGroup.Group | Sort-Object Name)) {
             $targetInfo = $row.TargetType
             if ($row.GroupName) { $targetInfo += ": $($row.GroupName)" }
-            if ($row.Intent) { $targetInfo += " [$($row.Intent)]" }
-            if ($row.FilterName) { $targetInfo += " (filter: $($row.FilterName)/$($row.FilterMode))" }
-            Write-Output "  $($row.Name) -> $targetInfo"
+            if ($row.Intent) { $targetInfo += "[$($row.Intent)]" }
+            if ($row.FilterName) { $targetInfo += "(filter: $($row.FilterName)/$($row.FilterMode))" }
+            Write-Output " $($row.Name) -> $targetInfo"
         }
     }
 
@@ -616,7 +616,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Intune_Assignment_Matrix_$timestamp.csv"
         $matrix | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 
     Write-Log -Message "Assignment matrix completed: $($matrix.Count) rows, $($script:GroupNameCache.Count) unique groups" -Level 'SUCCESS'
@@ -629,7 +629,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

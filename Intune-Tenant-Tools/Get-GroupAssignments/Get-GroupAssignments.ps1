@@ -334,7 +334,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -350,7 +350,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -393,7 +393,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -476,7 +476,7 @@ try {
         $group = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/groups/${GroupId}?`$select=id,displayName" -Method GET
     }
 
-    Write-Output "✓ Group: $($group.displayName) ($GroupId)"
+    Write-Output "Group: $($group.displayName) ($GroupId)"
 
     # ----- Scan all assignment surfaces -----
     $surfaceDefinitions = @(
@@ -552,7 +552,7 @@ try {
                 $details = $row.Assignment
                 if ($row.Intent) { $details += ", intent: $($row.Intent)" }
                 if ($row.FilterMode) { $details += ", filter: $($row.FilterMode)" }
-                Write-Output "  $($row.Name) [$details]"
+                Write-Output " $($row.Name) [$details]"
             }
         }
     }
@@ -570,7 +570,7 @@ try {
         $safeGroupName = ($group.displayName -replace '[\\/:*?"<>|]', '_')
         $csvPath = Join-Path $OutputPath "Group_Assignments_${safeGroupName}_$timestamp.csv"
         $results | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 
     Write-Log -Message "Group assignment scan completed: $($results.Count) assignments found" -Level 'SUCCESS'
@@ -583,7 +583,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
