@@ -325,7 +325,7 @@ function Initialize-RequiredModule {
                     $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                     Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                    Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                    Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
                 }
                 catch {
                     throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -350,7 +350,7 @@ if (-not $IsAzureAutomation) {
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -IsAutomationEnvironment $IsAzureAutomation -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -374,7 +374,7 @@ try {
         )
         Connect-MgGraphCommunity -Scopes $Scopes -NoWelcome -ErrorAction Stop
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -492,7 +492,7 @@ function Save-DiagnosticPackage {
         # The download URL is a pre-authenticated Azure Storage link from Graph,
         # so a plain web request (not Invoke-MgGraphRequest) is correct here
         Invoke-WebRequest -Uri $downloadUrl -OutFile $zipPath
-        Write-Information "✓ Downloaded: $zipPath" -InformationAction Continue
+        Write-Information "Downloaded: $zipPath" -InformationAction Continue
         return $true
     }
     catch {
@@ -516,7 +516,7 @@ try {
     if (@($targetDevices).Count -eq 0) {
         throw "No Windows devices found to collect diagnostics from"
     }
-    Write-Output "✓ Targeting $(@($targetDevices).Count) Windows device(s)"
+    Write-Output "Targeting $(@($targetDevices).Count) Windows device(s)"
 
     $downloaded = 0
     $failed = 0
@@ -550,7 +550,7 @@ try {
                 $body = @{ templateType = @{ templateType = "predefined" } } | ConvertTo-Json
                 $request = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$($device.id)/createDeviceLogCollectionRequest" -Method POST -Body $body -ContentType "application/json"
                 $pendingRequests[$device.id] = @{ Device = $device; RequestId = $request.id }
-                Write-Output "✓ Collection triggered on '$($device.deviceName)'"
+                Write-Output "Collection triggered on '$($device.deviceName)'"
             }
             catch {
                 Write-Warning "Failed to trigger collection on '$($device.deviceName)': $($_.Exception.Message)"
@@ -611,7 +611,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

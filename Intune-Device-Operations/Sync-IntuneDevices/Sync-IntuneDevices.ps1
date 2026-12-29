@@ -392,7 +392,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose '✓ All required modules are available'
+    Write-Verbose ' All required modules are available'
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -486,7 +486,7 @@ function Invoke-DeviceSync {
     try {
         $syncUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices('$DeviceId')/syncDevice"
         Invoke-MgGraphRequest -Uri $syncUri -Method POST
-        Write-Information "✓ Sync triggered successfully for device: $DeviceName" -InformationAction Continue
+        Write-Information "Sync triggered successfully for device: $DeviceName" -InformationAction Continue
         return $true
     }
     catch {
@@ -495,15 +495,15 @@ function Invoke-DeviceSync {
             Start-Sleep -Seconds 60
             try {
                 Invoke-MgGraphRequest -Uri $syncUri -Method POST
-                Write-Information "✓ Sync triggered successfully for device: $DeviceName" -InformationAction Continue
+                Write-Information "Sync triggered successfully for device: $DeviceName" -InformationAction Continue
                 return $true
             }
             catch {
-                Write-Information "✗ Failed to sync device $DeviceName after retry: $($_.Exception.Message)" -InformationAction Continue
+                Write-Information "Failed to sync device $DeviceName after retry: $($_.Exception.Message)" -InformationAction Continue
                 return $false
             }
         }
-        Write-Information "✗ Failed to sync device $DeviceName : $($_.Exception.Message)" -InformationAction Continue
+        Write-Information "Failed to sync device $DeviceName : $($_.Exception.Message)" -InformationAction Continue
         return $false
     }
 }
@@ -527,14 +527,14 @@ function Get-DevicesByEntraGroup {
         }
 
         $group = $groups[0]
-        Write-Information "✓ Found group: $($group.displayName) (ID: $($group.id))" -InformationAction Continue
+        Write-Information "Found group: $($group.displayName) (ID: $($group.id))" -InformationAction Continue
 
         # Get group members
         Write-Information 'Retrieving group members...' -InformationAction Continue
         $membersUri = "https://graph.microsoft.com/beta/groups/$($group.id)/members"
         $members = @(Get-MgGraphAllPages -Uri $membersUri)
 
-        Write-Information "✓ Found $($members.Count) members in group" -InformationAction Continue
+        Write-Information "Found $($members.Count) members in group" -InformationAction Continue
 
         # Get all managed devices
         Write-Information 'Retrieving managed devices...' -InformationAction Continue
@@ -559,7 +559,7 @@ function Get-DevicesByEntraGroup {
             }
         }
 
-        Write-Information "✓ Found $($targetDevices.Count) devices belonging to group members" -InformationAction Continue
+        Write-Information "Found $($targetDevices.Count) devices belonging to group members" -InformationAction Continue
         return $targetDevices
     }
     catch {
@@ -592,7 +592,7 @@ try {
                 $matchingDevices = $allDevices | Where-Object { $_.deviceName -eq $deviceName }
                 if ($matchingDevices) {
                     $targetDevices += $matchingDevices
-                    Write-Output "✓ Found device: $deviceName"
+                    Write-Output "Found device: $deviceName"
                 }
                 else {
                     Write-Warning "Device not found: $deviceName"
@@ -607,7 +607,7 @@ try {
                     $deviceUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$deviceId`?`$select=id,deviceName,azureADDeviceId,userPrincipalName,operatingSystem,osVersion,model,lastSyncDateTime"
                     $device = Invoke-MgGraphRequest -Uri $deviceUri -Method GET
                     $targetDevices += $device
-                    Write-Output "✓ Found device: $($device.deviceName)"
+                    Write-Output "Found device: $($device.deviceName)"
                 }
                 catch {
                     Write-Warning "Device not found with ID: $deviceId"
@@ -626,7 +626,7 @@ try {
     }
 
     # Display target information
-    Write-Output "`n📱 TARGET DEVICES SUMMARY"
+    Write-Output "`nTARGET DEVICES SUMMARY"
     Write-Output '========================='
     Write-Output "Total devices to process: $($targetDevices.Count)"
 
@@ -634,7 +634,7 @@ try {
         foreach ($device in $targetDevices) {
             Write-Output "• $($device.deviceName) [$($device.id)]"
         }
-        Write-Output "✓ Dry run completed. No synchronization actions were sent."
+        Write-Output "Dry run completed. No synchronization actions were sent."
         Write-Log -Message "Dry run completed - no synchronization actions were sent" -Level 'INFO'
         exit 0
     }
@@ -678,7 +678,7 @@ try {
             }
         }
         else {
-            Write-Output "⏭️  Skipping $($device.deviceName) - synced $hoursSinceSync hours ago"
+            Write-Output "⏭  Skipping $($device.deviceName) - synced $hoursSinceSync hours ago"
             $skippedSyncs++
         }
     }
@@ -686,7 +686,7 @@ try {
     Write-Progress -Activity 'Synchronizing Devices' -Completed
 
     # Display final summary
-    Write-Output "`n🔄 SYNC OPERATION SUMMARY"
+    Write-Output "`nSYNC OPERATION SUMMARY"
     Write-Output '========================='
     Write-Output "Total Devices Processed: $($targetDevices.Count)"
     Write-Output "Successful Syncs: $successfulSyncs"
@@ -695,12 +695,12 @@ try {
 
     # Show failed devices if any
     if ($failedSyncs -gt 0) {
-        Write-Output "`n❌ Failed sync operations require manual review."
+        Write-Output "`nFailed sync operations require manual review."
         Write-Log -Message "Sync operation finished with $failedSyncs failure(s) out of $($targetDevices.Count) device(s)" -Level 'WARNING'
         exit 1
     }
 
-    Write-Output "`n🎉 Device synchronization completed successfully!"
+    Write-Output "`nDevice synchronization completed successfully!"
     Write-Log -Message "Device synchronization completed successfully - $successfulSyncs sync(s), $skippedSyncs skipped" -Level 'SUCCESS'
 
 }
@@ -714,7 +714,7 @@ finally {
     try {
         if (Get-MgContext) {
             $null = Disconnect-MgGraph -ErrorAction SilentlyContinue
-            Write-Output '✓ Disconnected from Microsoft Graph'
+            Write-Output ' Disconnected from Microsoft Graph'
         }
     }
     catch {
