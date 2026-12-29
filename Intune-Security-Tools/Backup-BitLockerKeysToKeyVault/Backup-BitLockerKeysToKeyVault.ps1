@@ -368,7 +368,7 @@ try {
         }
         $script:VaultCacheKey = $null
         $script:GraphCacheKey = $null
-        Write-Output "✓ Successfully connected to Microsoft Graph (app-only)"
+        Write-Output "Successfully connected to Microsoft Graph (app-only)"
         Write-Log -Message "Connected to Microsoft Graph (app-only)" -Level 'SUCCESS'
     }
     else {
@@ -409,7 +409,7 @@ try {
 
         $script:VaultCacheKey = $vaultSession.CacheKey
         $script:GraphCacheKey = $graphSession.CacheKey
-        Write-Output "✓ Successfully connected to Microsoft Graph and Azure Key Vault"
+        Write-Output "Successfully connected to Microsoft Graph and Azure Key Vault"
         Write-Log -Message "Connected to Microsoft Graph and Azure Key Vault" -Level 'SUCCESS'
     }
 }
@@ -689,12 +689,12 @@ try {
             $kvResult = Set-KeyVaultSecret -SecretName $secretName -SecretValue $recoveryKey.Key -Tags $tags -VaultUri $VaultUri
 
             if ($kvResult.Success) {
-                Write-Output "✓ Successfully backed up key for: $($device.deviceName)"
+                Write-Output "Successfully backed up key for: $($device.deviceName)"
                 $successCount++
                 $status = "Success"
             }
             else {
-                Write-Warning "✗ Failed to backup key for $($device.deviceName): $($kvResult.Error)"
+                Write-Warning "Failed to backup key for $($device.deviceName): $($kvResult.Error)"
                 $failedCount++
                 $status = "Failed: $($kvResult.Error)"
             }
@@ -711,7 +711,7 @@ try {
 
         # Some keys could not be retrieved: record the device as Partial
         if ($keyResult.FailedKeyCount -gt 0) {
-            Write-Warning "✗ $($keyResult.FailedKeyCount) key(s) could not be retrieved for $($device.deviceName)"
+            Write-Warning "$($keyResult.FailedKeyCount) key(s) could not be retrieved for $($device.deviceName)"
             $failedCount++
             $results += [PSCustomObject]@{
                 DeviceName = $device.deviceName
@@ -732,7 +732,7 @@ try {
     Write-Output "`nBitLocker Keys Backup Results:"
     $results | Format-Table -AutoSize
 
-    Write-Output "✓ BitLocker keys backup completed successfully"
+    Write-Output "BitLocker keys backup completed successfully"
     Write-Log -Message "BitLocker keys backup completed - success: $successCount, failed: $failedCount, skipped: $skippedCount" -Level 'SUCCESS'
 }
 catch {

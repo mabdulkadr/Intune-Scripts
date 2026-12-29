@@ -437,7 +437,7 @@ try {
     Write-Output "Retrieving update rings..."
     $allConfigurations = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/deviceConfigurations?`$expand=assignments"
     $updateRings = @($allConfigurations | Where-Object { $_.'@odata.type' -like "*windowsUpdateForBusinessConfiguration" })
-    Write-Output "✓ Found $($updateRings.Count) update rings"
+    Write-Output "Found $($updateRings.Count) update rings"
 
     foreach ($ring in $updateRings) {
         # Per-device deployment status for the ring
@@ -470,7 +470,7 @@ try {
     # ----- Feature update profiles -----
     Write-Output "Retrieving feature update profiles..."
     $featureProfiles = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/windowsFeatureUpdateProfiles?`$expand=assignments"
-    Write-Output "✓ Found $(@($featureProfiles).Count) feature update profiles"
+    Write-Output "Found $(@($featureProfiles).Count) feature update profiles"
 
     foreach ($featureProfile in $featureProfiles) {
         $endOfSupport = if ($featureProfile.endOfSupportDate) { [DateTime]::Parse($featureProfile.endOfSupportDate.ToString()) } else { $null }
@@ -482,7 +482,7 @@ try {
         elseif ($null -ne $daysToEos -and $daysToEos -le $EndOfSupportWarningDays) { $flag = "NearEndOfSupport" }
 
         $detail = "Target: $($featureProfile.featureUpdateVersion)"
-        if ($null -ne $daysToEos) { $detail += " | end of support in $daysToEos days" }
+        if ($null -ne $daysToEos) { $detail += "| end of support in $daysToEos days" }
 
         $report.Add([PSCustomObject]@{
                 Area          = "Feature Update"
@@ -499,7 +499,7 @@ try {
     # ----- Quality update profiles (expedite) -----
     Write-Output "Retrieving quality update profiles..."
     $qualityProfiles = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/windowsQualityUpdateProfiles?`$expand=assignments"
-    Write-Output "✓ Found $(@($qualityProfiles).Count) quality update profiles"
+    Write-Output "Found $(@($qualityProfiles).Count) quality update profiles"
 
     foreach ($qualityProfile in $qualityProfiles) {
         $report.Add([PSCustomObject]@{
@@ -517,7 +517,7 @@ try {
     # ----- Driver update profiles -----
     Write-Output "Retrieving driver update profiles..."
     $driverProfiles = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/windowsDriverUpdateProfiles?`$expand=assignments"
-    Write-Output "✓ Found $(@($driverProfiles).Count) driver update profiles"
+    Write-Output "Found $(@($driverProfiles).Count) driver update profiles"
 
     foreach ($driverProfile in $driverProfiles) {
         $report.Add([PSCustomObject]@{
@@ -542,12 +542,12 @@ try {
         Write-Output "`n$($areaGroup.Name) ($($areaGroup.Count)):"
         foreach ($row in ($areaGroup.Group | Sort-Object Name)) {
             $assignedLabel = if ($row.IsAssigned) { "assigned" } else { "NOT ASSIGNED" }
-            $line = "  $($row.Name) [$assignedLabel]"
-            if ($row.Flag) { $line += " [$($row.Flag)]" }
+            $line = " $($row.Name) [$assignedLabel]"
+            if ($row.Flag) { $line += "[$($row.Flag)]" }
             Write-Output $line
-            Write-Output "    $($row.Detail)"
+            Write-Output "   $($row.Detail)"
             if ($row.Area -eq "Update Ring") {
-                Write-Output "    Devices: $($row.DeviceSuccess) ok, $($row.DeviceErrors) errors, $($row.DeviceOther) other"
+                Write-Output "   Devices: $($row.DeviceSuccess) ok, $($row.DeviceErrors) errors, $($row.DeviceOther) other"
             }
         }
     }
@@ -562,7 +562,7 @@ try {
     Write-Output ("=" * 50)
     Write-Output "Summary: $($report.Count) update deployment objects | $($flaggedRows.Count) flagged"
     foreach ($row in $flaggedRows) {
-        Write-Output "  [$($row.Flag)] $($row.Area): $($row.Name)"
+        Write-Output " [$($row.Flag)] $($row.Area): $($row.Name)"
     }
     Write-Output ("=" * 50)
 
@@ -571,7 +571,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Windows_Update_Compliance_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 
     Write-Log -Message "Windows Update compliance report completed - $($report.Count) update deployment objects, $($flaggedRows.Count) flagged" -Level 'SUCCESS'
@@ -584,7 +584,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
