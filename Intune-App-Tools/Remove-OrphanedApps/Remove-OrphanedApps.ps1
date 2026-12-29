@@ -300,7 +300,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch [System.Exception] {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -321,7 +321,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch [System.Exception] {
     Write-Error "Module initialization failed: $_"
@@ -347,7 +347,7 @@ try {
             $credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $ClientId, $secureSecret
             Connect-MgGraph -TenantId $TenantId -ClientId $ClientId -ClientSecretCredential $credential -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph (app-only)"
+        Write-Output "Successfully connected to Microsoft Graph (app-only)"
     }
     else {
         Write-Output "Connecting to Microsoft Graph..."
@@ -357,7 +357,7 @@ try {
         else {
             Connect-MgGraph -Scopes $scopes -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph"
+        Write-Output "Successfully connected to Microsoft Graph"
     }
 }
 catch [System.Exception] {
@@ -415,7 +415,7 @@ function Get-MgGraphAllPages {
 try {
     Write-Output "Retrieving app catalog with assignments..."
     $apps = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps?`$expand=assignments"
-    Write-Output "✓ Found $(@($apps).Count) apps"
+    Write-Output "Found $(@($apps).Count) apps"
 
     $cutoffDate = (Get-Date).AddDays(-$OlderThanDays)
     [System.Collections.Generic.List[Object]]$report = @()
@@ -448,7 +448,7 @@ try {
             if ($PSCmdlet.ShouldProcess("$($app.displayName) ($appType, $reason)", "Delete Intune app")) {
                 try {
                     Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps/$($app.id)" -Method DELETE
-                    Write-Output "✓ Deleted: $($app.displayName)"
+                    Write-Output "Deleted: $($app.displayName)"
                     $action = "Deleted"
                     $deleted++
                 }
@@ -489,7 +489,7 @@ try {
         foreach ($reasonGroup in ($report | Group-Object -Property Reason | Sort-Object Name)) {
             Write-Output "`n$($reasonGroup.Name) ($($reasonGroup.Count) apps)"
             foreach ($row in ($reasonGroup.Group | Sort-Object AppName)) {
-                Write-Output "  $($row.AppName) [$($row.AppType)] created $($row.Created) - $($row.Action)"
+                Write-Output " $($row.AppName) [$($row.AppType)] created $($row.Created) - $($row.Action)"
             }
         }
     }
@@ -511,7 +511,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Orphaned_Apps_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 }
 catch {
@@ -521,7 +521,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
