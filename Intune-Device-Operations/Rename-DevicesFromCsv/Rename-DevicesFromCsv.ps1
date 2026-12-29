@@ -343,7 +343,7 @@ else {
                     $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                     Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                    Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                    Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
                 }
                 catch {
                     throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -364,7 +364,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -492,7 +492,7 @@ try {
         throw "CSV must contain the columns 'DeviceName' and 'NewName' (found: $($csvColumns -join ', '))"
     }
 
-    Write-Output "✓ Loaded $($renameEntries.Count) rename entries from $csvSourceDescription"
+    Write-Output "Loaded $($renameEntries.Count) rename entries from $csvSourceDescription"
 
     [System.Collections.Generic.List[Object]]$report = @()
     $renamed = 0
@@ -539,7 +539,7 @@ try {
             try {
                 $body = @{ deviceName = $newName } | ConvertTo-Json
                 Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$($device.id)/setDeviceName" -Method POST -Body $body -ContentType "application/json"
-                Write-Output "✓ Rename queued: $currentName -> $newName"
+                Write-Output "Rename queued: $currentName -> $newName"
                 $report.Add([PSCustomObject]@{ DeviceName = $currentName; NewName = $newName; Result = "Queued" })
                 $renamed++
             }
@@ -580,7 +580,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

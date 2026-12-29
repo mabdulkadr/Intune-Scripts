@@ -58,6 +58,8 @@ Get-DeviceUptimeStatus
 
 # 📜 Scripts Included
 
+> **⚠️ Caution:** The remediation notifies the signed-in user and can prompt a restart when uptime exceeds the configured threshold. Review the threshold and message text before wide assignment, and test on a pilot group first. The detection script only measures uptime and never restarts anything.
+
 ## 🔎 Detection Script
 
 **File**

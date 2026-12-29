@@ -750,7 +750,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -1182,7 +1182,7 @@ function Get-MAAPolicy {
         $Uri = "https://graph.microsoft.com/beta/deviceManagement/operationApprovalPolicies"
         $Policies = Get-MgGraphAllPages -Uri $Uri
 
-        Write-Information "✓ Found $($Policies.Count) MAA policies" -InformationAction Continue
+        Write-Information "Found $($Policies.Count) MAA policies" -InformationAction Continue
         Write-Log -Message "Found $($Policies.Count) MAA policies" -Level 'INFO'
         return $Policies
     }
@@ -1215,7 +1215,7 @@ function Get-MAARequest {
             $RequestDate -ge $StartDate
         }
 
-        Write-Information "✓ Found $($FilteredRequests.Count) MAA requests in the specified period" -InformationAction Continue
+        Write-Information "Found $($FilteredRequests.Count) MAA requests in the specified period" -InformationAction Continue
         Write-Log -Message "Found $($FilteredRequests.Count) MAA requests in the specified period" -Level 'INFO'
         return $FilteredRequests
     }
@@ -1245,7 +1245,7 @@ function Get-ProtectedResource {
             $AppsUri = "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps?`$select=id,displayName"
             $Apps = Get-MgGraphAllPages -Uri $AppsUri
             $Resources.Apps = @($Apps | Select-Object id, displayName, '@odata.type')
-            Write-Information "  Found $($Resources.Apps.Count) applications" -InformationAction Continue
+            Write-Information " Found $($Resources.Apps.Count) applications" -InformationAction Continue
         }
         catch {
             # App inventory is best-effort per category - coverage math tolerates gaps.
@@ -1258,7 +1258,7 @@ function Get-ProtectedResource {
             $ScriptsUri = "https://graph.microsoft.com/beta/deviceManagement/deviceManagementScripts?`$select=id,displayName,fileName"
             $Scripts = Get-MgGraphAllPages -Uri $ScriptsUri
             $Resources.Scripts = @($Scripts | Select-Object id, displayName, fileName)
-            Write-Information "  Found $($Resources.Scripts.Count) scripts" -InformationAction Continue
+            Write-Information " Found $($Resources.Scripts.Count) scripts" -InformationAction Continue
         }
         catch {
             # Script inventory is best-effort per category - coverage math tolerates gaps.
@@ -1274,7 +1274,7 @@ function Get-ProtectedResource {
             $PoliciesUri = "https://graph.microsoft.com/beta/deviceManagement/configurationPolicies?`$select=id,name"
             $Policies = Get-MgGraphAllPages -Uri $PoliciesUri
             $Resources.Policies = @($Policies | Select-Object id, name, '@odata.type')
-            Write-Information "  Found $($Resources.Policies.Count) configuration policies" -InformationAction Continue
+            Write-Information " Found $($Resources.Policies.Count) configuration policies" -InformationAction Continue
         }
         catch {
             # Policy inventory is best-effort per category - coverage math tolerates gaps.
@@ -1287,7 +1287,7 @@ function Get-ProtectedResource {
             $RBACUri = "https://graph.microsoft.com/beta/deviceManagement/roleDefinitions?`$select=id,displayName,isBuiltIn"
             $RBAC = Get-MgGraphAllPages -Uri $RBACUri
             $Resources.RBAC = @($RBAC | Select-Object id, displayName, isBuiltIn)
-            Write-Information "  Found $($Resources.RBAC.Count) RBAC roles" -InformationAction Continue
+            Write-Information " Found $($Resources.RBAC.Count) RBAC roles" -InformationAction Continue
         }
         catch {
             # RBAC inventory is best-effort per category - coverage math tolerates gaps.
@@ -1376,7 +1376,7 @@ function Get-ApproverAndAdmin {
             Write-Warning "Could not retrieve role assignments: $($_.Exception.Message)"
         }
 
-        Write-Information "✓ Found $($Admins.Count) administrators" -InformationAction Continue
+        Write-Information "Found $($Admins.Count) administrators" -InformationAction Continue
         Write-Log -Message "Found $($Admins.Count) administrators" -Level 'INFO'
         return $Admins
     }
@@ -1529,7 +1529,7 @@ function New-HTMLReport {
 
         <!-- Policy Status -->
         <div class="section">
-            <h2>📋 MAA Policy Status</h2>
+            <h2> MAA Policy Status</h2>
             <div class="table-responsive">
                 <table>
                     <thead>
@@ -1570,7 +1570,7 @@ function New-HTMLReport {
 
         <!-- Request Analytics -->
         <div class="section">
-            <h2>📈 Request Analytics ($DaysToAnalyze Day Period)</h2>
+            <h2> Request Analytics ($DaysToAnalyze Day Period)</h2>
 
             <div class="metrics-grid">
                 <div class="metric-card">
@@ -1611,14 +1611,14 @@ function New-HTMLReport {
         $HTMLReport += @"
         <!-- Recommendations -->
         <div class="section">
-            <h2>🎯 Security Recommendations</h2>
+            <h2> Security Recommendations</h2>
 "@
 
         # Check for critical findings
         if ($Metrics.CoveragePercentage -lt 50) {
             $HTMLReport += @"
             <div class="alert alert-danger">
-                <strong>⚠️ Critical:</strong> MAA coverage is below 50%. Significant security gaps exist.
+                <strong> Critical:</strong> MAA coverage is below 50%. Significant security gaps exist.
             </div>
 "@
         }
@@ -1626,7 +1626,7 @@ function New-HTMLReport {
         if ($Metrics.ActivePolicies -eq 0) {
             $HTMLReport += @"
             <div class="alert alert-danger">
-                <strong>⚠️ Critical:</strong> No active MAA policies found. Multi-admin approval is not enforced.
+                <strong> Critical:</strong> No active MAA policies found. Multi-admin approval is not enforced.
             </div>
 "@
         }
@@ -1634,7 +1634,7 @@ function New-HTMLReport {
         if ($Metrics.AverageApprovalTime -gt 72) {
             $HTMLReport += @"
             <div class="alert alert-warning">
-                <strong>⚠️ Warning:</strong> Average approval time exceeds 72 hours. Consider process improvements.
+                <strong> Warning:</strong> Average approval time exceeds 72 hours. Consider process improvements.
             </div>
 "@
         }
@@ -1725,7 +1725,7 @@ function Export-MAADataToCSV {
         Export-Csv -Path "$OutputPath\MAA_Requests_$Timestamp.csv" -NoTypeInformation -Encoding utf8
     }
 
-    Write-Information "✓ CSV files exported to $OutputPath" -InformationAction Continue
+    Write-Information "CSV files exported to $OutputPath" -InformationAction Continue
     Write-Log -Message "CSV files exported to $OutputPath" -Level 'SUCCESS'
 }
 
@@ -1755,10 +1755,10 @@ try {
     $ComplianceMetrics = Get-MAAComplianceMetric -Policies $MAAPolicies -Requests $MAARequests -Resources $ProtectedResources -Admins $Administrators
 
     Write-Output "Analysis complete:"
-    Write-Output "  - Policies: $($MAAPolicies.Count)"
-    Write-Output "  - Requests: $($MAARequests.Count)"
-    Write-Output "  - Coverage: $($ComplianceMetrics.CoveragePercentage)%"
-    Write-Output "  - Approval Rate: $($ComplianceMetrics.ApprovalRate)%"
+    Write-Output " - Policies: $($MAAPolicies.Count)"
+    Write-Output " - Requests: $($MAARequests.Count)"
+    Write-Output " - Coverage: $($ComplianceMetrics.CoveragePercentage)%"
+    Write-Output " - Approval Rate: $($ComplianceMetrics.ApprovalRate)%"
     Write-Log -Message "Analysis complete - Policies: $($MAAPolicies.Count) Requests: $($MAARequests.Count) Coverage: $($ComplianceMetrics.CoveragePercentage)% Approval Rate: $($ComplianceMetrics.ApprovalRate)%" -Level 'INFO'
 
     # Step 3: Generate HTML report
@@ -1768,7 +1768,7 @@ try {
     $HTMLFullPath = Join-Path $OutputPath $HTMLFileName
     $HTMLReport | Out-File -FilePath $HTMLFullPath -Encoding UTF8
 
-    Write-Output "✓ HTML report saved to: $HTMLFullPath"
+    Write-Output "HTML report saved to: $HTMLFullPath"
     Write-Log -Message "HTML report saved to: $HTMLFullPath" -Level 'SUCCESS'
 
     # Step 4: Export CSV data if requested
@@ -1794,7 +1794,7 @@ try {
     $SummaryFullPath = Join-Path $OutputPath $SummaryFileName
     $SummaryData | Export-Csv -Path $SummaryFullPath -NoTypeInformation -Encoding utf8
 
-    Write-Output "✓ Summary CSV saved to: $SummaryFullPath"
+    Write-Output "Summary CSV saved to: $SummaryFullPath"
     Write-Log -Message "Summary CSV saved to: $SummaryFullPath" -Level 'SUCCESS'
 
     # Display summary

@@ -311,7 +311,7 @@ function Initialize-RequiredModule {
                     $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                     Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                    Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                    Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
                 }
                 catch {
                     throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -336,7 +336,7 @@ if (-not $IsAzureAutomation) {
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -IsAutomationEnvironment $IsAzureAutomation -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -359,7 +359,7 @@ try {
         )
         Connect-MgGraphCommunity -Scopes $Scopes -NoWelcome -ErrorAction Stop
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -422,7 +422,7 @@ try {
 
     Write-Output "Retrieving managed devices..."
     $devices = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices?`$select=id,deviceName,operatingSystem,osVersion,lastSyncDateTime,enrolledDateTime,userPrincipalName,complianceState,managementAgent,ownerType"
-    Write-Output "✓ Found $(@($devices).Count) managed devices"
+    Write-Output "Found $(@($devices).Count) managed devices"
 
     $now = Get-Date
     [System.Collections.Generic.List[Object]]$report = @()
@@ -481,12 +481,12 @@ try {
         if ($bucketName -in @("Drifting", "Stale", "Never synced")) {
             foreach ($row in ($bucketDevices | Sort-Object DaysSinceSync -Descending)) {
                 $syncInfo = if ($null -ne $row.DaysSinceSync) { "$($row.DaysSinceSync) days ago" } else { "never" }
-                Write-Output "  $($row.DeviceName) | $($row.OperatingSystem) | $($row.User) | last sync: $syncInfo"
+                Write-Output " $($row.DeviceName) | $($row.OperatingSystem) | $($row.User) | last sync: $syncInfo"
             }
         }
         else {
             foreach ($platformGroup in ($bucketDevices | Group-Object -Property OperatingSystem | Sort-Object Count -Descending)) {
-                Write-Output "  $($platformGroup.Name): $($platformGroup.Count)"
+                Write-Output " $($platformGroup.Name): $($platformGroup.Count)"
             }
         }
     }
@@ -509,7 +509,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Device_Checkin_Health_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 }
 catch {
@@ -519,7 +519,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

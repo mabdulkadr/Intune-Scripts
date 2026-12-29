@@ -313,7 +313,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -329,7 +329,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -369,7 +369,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -555,13 +555,13 @@ try {
         $settings = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/configurationPolicies/$($policy.id)/settings"
         $policy | Add-Member -MemberType NoteProperty -Name "settings" -Value @($settings) -Force
     }
-    Write-Output "✓ Loaded $(@($settingsCatalogPolicies).Count) settings catalog policies"
+    Write-Output "Loaded $(@($settingsCatalogPolicies).Count) settings catalog policies"
 
     $deviceConfigurations = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/deviceConfigurations"
-    Write-Output "✓ Loaded $(@($deviceConfigurations).Count) device configuration profiles"
+    Write-Output "Loaded $(@($deviceConfigurations).Count) device configuration profiles"
 
     $compliancePolicies = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/deviceCompliancePolicies?`$expand=scheduledActionsForRule(`$expand=scheduledActionConfigurations)"
-    Write-Output "✓ Loaded $(@($compliancePolicies).Count) compliance policies"
+    Write-Output "Loaded $(@($compliancePolicies).Count) compliance policies"
 
     # ----- Compare against baseline -----
     Write-Output "Comparing against baseline..."
@@ -585,9 +585,9 @@ try {
         foreach ($changeGroup in ($drift | Group-Object -Property ChangeType | Sort-Object Name)) {
             Write-Output "`n$($changeGroup.Name) ($($changeGroup.Count))"
             foreach ($row in ($changeGroup.Group | Sort-Object Area, Name)) {
-                $detail = "  [$($row.Area)] $($row.Name)"
+                $detail = " [$($row.Area)] $($row.Name)"
                 if ($row.LastModified -and $row.ChangeType -eq "Modified") {
-                    $detail += " (modified: $($row.LastModified))"
+                    $detail += "(modified: $($row.LastModified))"
                 }
                 Write-Output $detail
             }
@@ -609,7 +609,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Intune_Policy_Drift_$timestamp.csv"
         $drift | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 
     Write-Log -Message "Policy drift report completed: $addedCount added, $modifiedCount modified, $deletedCount deleted" -Level 'SUCCESS'
@@ -622,7 +622,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

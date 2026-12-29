@@ -406,7 +406,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -527,7 +527,7 @@ function Invoke-DeviceWipe {
         }
 
         Invoke-MgGraphRequest -Uri $wipeUri -Method POST -Body ($wipeBody | ConvertTo-Json)
-        Write-Information "✓ $WipeType wipe initiated for device: $DeviceName" -InformationAction Continue
+        Write-Information "$WipeType wipe initiated for device: $DeviceName" -InformationAction Continue
         return $true
     }
     catch {
@@ -536,15 +536,15 @@ function Invoke-DeviceWipe {
             Start-Sleep -Seconds 60
             try {
                 Invoke-MgGraphRequest -Uri $wipeUri -Method POST -Body ($wipeBody | ConvertTo-Json)
-                Write-Information "✓ $WipeType wipe initiated for device: $DeviceName" -InformationAction Continue
+                Write-Information "$WipeType wipe initiated for device: $DeviceName" -InformationAction Continue
                 return $true
             }
             catch {
-                Write-Information "✗ Failed to wipe device $DeviceName after retry: $($_.Exception.Message)" -InformationAction Continue
+                Write-Information "Failed to wipe device $DeviceName after retry: $($_.Exception.Message)" -InformationAction Continue
                 return $false
             }
         }
-        Write-Information "✗ Failed to wipe device $DeviceName : $($_.Exception.Message)" -InformationAction Continue
+        Write-Information "Failed to wipe device $DeviceName : $($_.Exception.Message)" -InformationAction Continue
         return $false
     }
 }
@@ -568,14 +568,14 @@ function Get-DevicesByEntraGroup {
         }
 
         $group = $groups[0]
-        Write-Information "✓ Found group: $($group.displayName) (ID: $($group.id))" -InformationAction Continue
+        Write-Information "Found group: $($group.displayName) (ID: $($group.id))" -InformationAction Continue
 
         # Get group members
         Write-Information "Retrieving group members..." -InformationAction Continue
         $membersUri = "https://graph.microsoft.com/beta/groups/$($group.id)/members"
         $members = @(Get-MgGraphAllPages -Uri $membersUri)
 
-        Write-Information "✓ Found $($members.Count) members in group" -InformationAction Continue
+        Write-Information "Found $($members.Count) members in group" -InformationAction Continue
 
         # Get all managed devices
         Write-Information "Retrieving managed devices..." -InformationAction Continue
@@ -593,7 +593,7 @@ function Get-DevicesByEntraGroup {
             }
         }
 
-        Write-Information "✓ Found $($targetDevices.Count) devices belonging to group members" -InformationAction Continue
+        Write-Information "Found $($targetDevices.Count) devices belonging to group members" -InformationAction Continue
         return $targetDevices
     }
     catch {
@@ -605,7 +605,7 @@ function Get-DevicesByEntraGroup {
 function Show-DeviceDetail {
     param([array]$Devices)
 
-    Write-Information "`n📱 DEVICE DETAILS" -InformationAction Continue
+    Write-Information "`nDEVICE DETAILS" -InformationAction Continue
     Write-Information "=================" -InformationAction Continue
 
     foreach ($device in $Devices) {
@@ -617,11 +617,11 @@ function Show-DeviceDetail {
         }
 
         Write-Information "Device: $($device.deviceName)" -InformationAction Continue
-        Write-Information "  User: $($device.userPrincipalName)" -InformationAction Continue
-        Write-Information "  OS: $($device.operatingSystem) $($device.osVersion)" -InformationAction Continue
-        Write-Information "  Model: $($device.model)" -InformationAction Continue
-        Write-Information "  Last Seen: $lastSeen" -InformationAction Continue
-        Write-Information "  ID: $($device.id)" -InformationAction Continue
+        Write-Information " User: $($device.userPrincipalName)" -InformationAction Continue
+        Write-Information " OS: $($device.operatingSystem) $($device.osVersion)" -InformationAction Continue
+        Write-Information " Model: $($device.model)" -InformationAction Continue
+        Write-Information " Last Seen: $lastSeen" -InformationAction Continue
+        Write-Information " ID: $($device.id)" -InformationAction Continue
         Write-Information "" -InformationAction Continue
     }
 }
@@ -651,7 +651,7 @@ try {
                 $matchingDevices = $allDevices | Where-Object { $_.deviceName -eq $deviceName }
                 if ($matchingDevices) {
                     $targetDevices += $matchingDevices
-                    Write-Output "✓ Found device: $deviceName"
+                    Write-Output "Found device: $deviceName"
                 }
                 else {
                     Write-Warning "Device not found: $deviceName"
@@ -666,7 +666,7 @@ try {
                     $deviceUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices/$deviceId`?`$select=id,deviceName,azureADDeviceId,userPrincipalName,operatingSystem,osVersion,model,lastSyncDateTime"
                     $device = Invoke-MgGraphRequest -Uri $deviceUri -Method GET
                     $targetDevices += $device
-                    Write-Output "✓ Found device: $($device.deviceName)"
+                    Write-Output "Found device: $($device.deviceName)"
                 }
                 catch {
                     Write-Warning "Device not found with ID: $deviceId"
@@ -685,24 +685,24 @@ try {
     }
 
     # Display target information
-    Write-Output "`n🚨 DEVICE WIPE OPERATION"
+    Write-Output "`nDEVICE WIPE OPERATION"
     Write-Output "========================="
     Write-Output "Wipe Type: $WipeType"
     Write-Output "Total devices to process: $($targetDevices.Count)"
     Write-Output "Keep Enrollment Data: $KeepEnrollmentData"
 
     if ($WipeType -eq 'Full') {
-        Write-Output "⚠️  WARNING: Full wipe will completely erase all data on these devices!"
+        Write-Output " WARNING: Full wipe will completely erase all data on these devices!"
     }
     else {
-        Write-Output "ℹ️  Selective wipe will remove only company data and apps"
+        Write-Output "ℹ  Selective wipe will remove only company data and apps"
     }
 
     # Show device details
     Show-DeviceDetail -Devices $targetDevices
 
     if ($DryRun) {
-        Write-Output "✓ Dry run completed. No wipe actions were sent."
+        Write-Output "Dry run completed. No wipe actions were sent."
         Write-Log -Message "Dry run completed - no wipe actions were sent" -Level 'INFO'
         exit 0
     }
@@ -710,11 +710,11 @@ try {
     # Confirmation prompt for local runs unless Force or WhatIf is specified
     # (workstation without -Force already exited during environment detection)
     if (-not $Force -and -not $WhatIfPreference) {
-        Write-Output "`n🛑 CONFIRMATION REQUIRED"
+        Write-Output "`nCONFIRMATION REQUIRED"
         Write-Output "This operation will perform a $($WipeType.ToLower()) wipe on $($targetDevices.Count) device(s)."
 
         if ($WipeType -eq 'Full') {
-            Write-Output "⚠️  THIS WILL PERMANENTLY DELETE ALL DATA ON THE DEVICES!"
+            Write-Output " THIS WILL PERMANENTLY DELETE ALL DATA ON THE DEVICES!"
         }
 
         $confirmation = Read-Host "`nType 'CONFIRM' to proceed with the wipe operation"
@@ -731,7 +731,7 @@ try {
     $failedWipes = 0
     $processedDevices = 0
 
-    Write-Output "`n🔄 Processing device wipe operations..."
+    Write-Output "`nProcessing device wipe operations..."
 
     foreach ($device in $targetDevices) {
         $processedDevices++
@@ -757,7 +757,7 @@ try {
     Write-Progress -Activity "Wiping Devices" -Completed
 
     # Display final summary
-    Write-Output "`n🔄 WIPE OPERATION SUMMARY"
+    Write-Output "`nWIPE OPERATION SUMMARY"
     Write-Output "========================="
     Write-Output "Wipe Type: $WipeType"
     Write-Output "Total Devices Processed: $($targetDevices.Count)"
@@ -766,17 +766,17 @@ try {
 
     # Show failed devices if any
     if ($failedWipes -gt 0) {
-        Write-Output "`n❌ Failed wipe operations require manual review."
+        Write-Output "`nFailed wipe operations require manual review."
         Write-Log -Message "Wipe operation finished with $failedWipes failure(s) out of $($targetDevices.Count) device(s)" -Level 'WARNING'
         exit 1
     }
 
     if ($successfulWipes -gt 0) {
-        Write-Output "`n✅ $successfulWipes device(s) have been scheduled for $($WipeType.ToLower()) wipe."
-        Write-Output "📋 Note: Wipe operations may take several minutes to complete on the devices."
+        Write-Output "`n$successfulWipes device(s) have been scheduled for $($WipeType.ToLower()) wipe."
+        Write-Output "Note: Wipe operations may take several minutes to complete on the devices."
     }
 
-    Write-Output "`n🎉 Device wipe operation completed!"
+    Write-Output "`nDevice wipe operation completed!"
     Write-Log -Message "Wipe operation completed - $successfulWipes device(s) scheduled for $($WipeType.ToLower()) wipe (irreversible)" -Level 'SUCCESS'
 
 }
@@ -790,7 +790,7 @@ finally {
     try {
         if (Get-MgContext) {
             Disconnect-MgGraph -ErrorAction SilentlyContinue | Out-Null
-            Write-Output "✓ Disconnected from Microsoft Graph"
+            Write-Output "Disconnected from Microsoft Graph"
         }
     }
     catch {

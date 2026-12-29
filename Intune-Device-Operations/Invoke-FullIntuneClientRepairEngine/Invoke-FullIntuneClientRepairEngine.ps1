@@ -18,9 +18,10 @@
     Exit 0 = success (all stages completed; best-effort per stage)
     Exit 1 = script error (caller should retry)
 
-    Elevation behavior: detects admin at runtime; if not elevated, self-relaunches via
-    Start-Process -Verb RunAs and the original instance exits 0 silently. Degrades
-    gracefully on Windows builds that lack a service.
+    Elevation behavior: checks for Administrator rights at startup. If the session
+    is not elevated, the script logs a clear message asking you to run it from an
+    elevated PowerShell session and exits with code 1. It never relaunches itself.
+    Degrades gracefully on Windows builds that lack a service.
 
 .TAGS
     Intune,Repair,IME,MDM,Troubleshooting
@@ -38,9 +39,11 @@
     Mohammad Abdelkader Omar
 
 .VERSION
-    2.1.0
+    2.1.1
 
 .CHANGELOG
+    2.1.1 (2026-12-29)
+    - Changed: removed self-elevation (Start-Process -Verb RunAs relaunch). The script now checks for Administrator rights at startup, logs a clear message, and exits with code 1 when not elevated (owner standard: no self-elevation).
     2.1.0 (2026-08-27)
     - Migrated to canonical Enterprise Admin structure ([CmdletBinding], Write-Log, Finish-Script, try/catch/finally)
     - Fixed: header opens with <# instead of <#!; added .MINROLE field
@@ -52,7 +55,7 @@
     - Initial release
 
 .LASTUPDATE
-    2026-08-27
+    2026-12-29
 
 .EXAMPLE
     .\Full-Intune-Client-Repair-Engine.ps1
@@ -69,7 +72,7 @@
 .NOTES
     - Best-effort: behavior varies by Windows build and enrollment state.
     - Does NOT unenroll/re-enroll the device.
-    - Requires admin; auto-relaunches elevated when not.
+    - Requires admin; run from an elevated PowerShell session (checked at startup).
     - Logs: <SystemDrive>\IntuneLogs\Full-Intune-Client-Repair-Engine\Full-Intune-Client-Repair-Engine.txt
 #>
 
@@ -228,22 +231,6 @@ function Test-IsElevated {
     $identity  = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)
     return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-}
-
-# Relaunches the current script as Administrator via Start-Process -Verb RunAs.
-function Invoke-SelfElevation {
-    $self = $MyInvocation.MyCommand.Path
-    if ([string]::IsNullOrWhiteSpace($self) -or -not (Test-Path -LiteralPath $self)) {
-        return $false
-    }
-
-    $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$self`"")
-    if ($DeepRepair)            { $argList += '-DeepRepair' }
-    if ($ClearImeLogs)          { $argList += '-ClearImeLogs' }
-
-    $process = Start-Process -Verb RunAs -FilePath 'powershell.exe' -ArgumentList $argList -PassThru
-    $process.WaitForExit()
-    return $true
 }
 
 # ============================================================================
@@ -545,7 +532,7 @@ $NotificationServices = @(
 # ============================================================================
 # MAIN
 # ============================================================================
-# Flow: init -> log + banner -> elevation gate (relaunch if needed) -> stages -> exit 0.
+# Flow: init -> log + banner -> elevation gate (exit 1 if not admin) -> stages -> exit 0.
 
 try {
     $null = Initialize-Log -SolutionName $SolutionName -ScriptMode $ScriptMode -Type 'Intune'
@@ -556,15 +543,9 @@ try {
     Write-Log -Message "Machine: $env:COMPUTERNAME | User: $env:USERDOMAIN\$env:USERNAME" -Level 'INFO'
     Write-Log -Message "Mode: $(if ($DeepRepair) { 'DeepRepair' } else { 'Standard' })" -Level 'INFO'
 
-    # --- Elevation gate: relaunch as admin and exit primary instance ---
+    # --- Elevation gate: admin rights are required; never self-elevate ---
     if (-not (Test-IsElevated)) {
-        Write-Log -Message "Not elevated - attempting self-relaunch as Administrator..." -Level 'WARNING'
-        if (Invoke-SelfElevation) {
-            Finish-Script -ExitCode 0 -Message "Re-launched elevated; primary instance exiting." -Level 'INFO'
-        }
-        else {
-            Finish-Script -ExitCode 1 -Message "Cannot self-elevate: script path unavailable in this host." -Level 'ERROR'
-        }
+        Finish-Script -ExitCode 1 -Message "Administrator rights are required. Close this window, open PowerShell with 'Run as Administrator', and run the script again." -Level 'ERROR'
     }
     Write-Log -Message "Running as Administrator." -Level 'SUCCESS'
 

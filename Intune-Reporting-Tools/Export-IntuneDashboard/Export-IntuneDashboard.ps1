@@ -833,11 +833,6 @@ $complianceGrade = if ($complianceRate -ge 95) { 'A' } elseif ($complianceRate -
 $gradeColor = switch ($complianceGrade) { 'A'{'#24a148'} 'B'{'#42be65'} 'C'{'#f1c21b'} 'D'{'#ff832b'} 'F'{'#da1e28'} }
 $gradeTip = "Compliance Grade $complianceGrade ($complianceRate%)`n`nA >= 95% (Excellent)`nB >= 85% (Good)`nC >= 70% (Acceptable)`nD >= 50% (At Risk)`nF < 50% (Critical)`n`nCalculated as: compliant devices / total managed devices, excluding Unknown and InGrace states."
 
-# TODO: Migrate the raw here-string below (lines 831-1941) to use the canonical Carbon helpers
-# from templates/html-report/EnterpriseHtmlReport.ps1 (Get-StandardHtmlHead/Open/Footer/Close).
-# Body content (KPI tiles, sections, donut charts) is already Carbon-classed and should move unchanged
-# into a -Body parameter to Export-StandardHtmlReport. Tracked as a separate refactor PR.
-
 $html = @"
 <!DOCTYPE html>
 <html lang="en">

@@ -64,6 +64,8 @@ Restart-PendingReboot
 
 # 📜 Scripts Included
 
+> **⚠️ Caution:** The remediation restarts the computer when a pending reboot is detected. Users may lose unsaved work; schedule it outside working hours where possible and test on a pilot group first. The detection script only checks for a pending reboot and never restarts anything.
+
 ## 🔎 Detection Script
 
 **File**

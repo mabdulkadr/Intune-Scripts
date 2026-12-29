@@ -778,7 +778,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -1018,7 +1018,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch [System.Exception] {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -1037,7 +1037,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch [System.Exception] {
     Write-Error "Module initialization failed: $_"
@@ -1064,7 +1064,7 @@ try {
             $credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $ClientId, $secureSecret
             Connect-MgGraph -TenantId $TenantId -ClientId $ClientId -ClientSecretCredential $credential -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph (app-only)"
+        Write-Output "Successfully connected to Microsoft Graph (app-only)"
     }
     else {
         Write-Output "Connecting to Microsoft Graph..."
@@ -1074,7 +1074,7 @@ try {
         else {
             Connect-MgGraph -Scopes $scopes -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph"
+        Write-Output "Successfully connected to Microsoft Graph"
     }
 }
 catch [System.Exception] {
@@ -1284,7 +1284,7 @@ try {
         $allApps = $allApps | Where-Object { $_.displayName -like "*$FilterByAppName*" }
     }
 
-    Write-Output "✓ Found $($allApps.Count) managed applications"
+    Write-Output "Found $($allApps.Count) managed applications"
 
     # Create installation status collection
     $installationStatusList = @()
@@ -1428,7 +1428,7 @@ try {
     # Export to CSV
     try {
         $installationStatusList | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
     catch {
         Write-Error "Failed to save CSV report: $($_.Exception.Message)"
@@ -1439,11 +1439,11 @@ try {
         $htmlContent =         # Add filter information if filters were applied
         if ($FilterByInstallState -ne "all" -or $FilterByPlatform -ne "all" -or $FilterByAppName -or $MaxApps -gt 0) {
             $htmlContent += "<div class='filter-info'><strong>Applied Filters:</strong> "
-            if ($FilterByInstallState -ne "all") { $htmlContent += "Install State: $FilterByInstallState | " }
-            if ($FilterByPlatform -ne "all") { $htmlContent += "Platform: $FilterByPlatform | " }
-            if ($FilterByAppName) { $htmlContent += "Application: $FilterByAppName | " }
-            if ($MaxApps -gt 0) { $htmlContent += "Max Apps: $MaxApps | " }
-            $htmlContent = $htmlContent.TrimEnd(" | ") + "</div>"
+            if ($FilterByInstallState -ne "all") { $htmlContent += "Install State: $FilterByInstallState | "}
+            if ($FilterByPlatform -ne "all") { $htmlContent += "Platform: $FilterByPlatform | "}
+            if ($FilterByAppName) { $htmlContent += "Application: $FilterByAppName | "}
+            if ($MaxApps -gt 0) { $htmlContent += "Max Apps: $MaxApps | "}
+            $htmlContent = $htmlContent.TrimEnd("| ") + "</div>"
         }
 
         $htmlContent += @"
@@ -1568,7 +1568,7 @@ try {
 "@
 
         $htmlContent | Out-File -FilePath $htmlPath -Encoding UTF8
-        Write-Output "✓ HTML report saved: $htmlPath"
+        Write-Output "HTML report saved: $htmlPath"
 
         if ($OpenReport) {
             try {
@@ -1597,7 +1597,7 @@ try {
     if ($topFailedApps -and $topFailedApps.Count -gt 0) {
         Write-Output "`nTop 5 Failed Applications:"
         $topFailedApps | Select-Object -First 5 | ForEach-Object {
-            Write-Output "  $($_.ApplicationName): $($_.FailureCount) failures on $($_.UniqueDevices) devices"
+            Write-Output " $($_.ApplicationName): $($_.FailureCount) failures on $($_.UniqueDevices) devices"
         }
     }
 
@@ -1616,7 +1616,7 @@ finally {
     try {
         if (Get-MgContext -ErrorAction SilentlyContinue) {
             Disconnect-MgGraph -ErrorAction SilentlyContinue | Out-Null
-            Write-Output "✓ Disconnected from Microsoft Graph"
+            Write-Output "Disconnected from Microsoft Graph"
         }
     }
     catch {

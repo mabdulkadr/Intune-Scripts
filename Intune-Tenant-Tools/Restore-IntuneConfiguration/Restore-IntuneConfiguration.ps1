@@ -308,7 +308,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -324,7 +324,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -364,7 +364,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -448,10 +448,10 @@ function Invoke-AssignmentRestore {
 
     try {
         $null = Invoke-MgGraphRequest -Uri $AssignUri -Method POST -Body ($body | ConvertTo-Json -Depth 15) -ContentType "application/json"
-        Write-Information "  ✓ Restored $(@($cleanAssignments).Count) assignments for '$DisplayName'" -InformationAction Continue
+        Write-Information "  Restored $(@($cleanAssignments).Count) assignments for '$DisplayName'" -InformationAction Continue
     }
     catch {
-        Write-Warning "  Could not restore assignments for '$DisplayName' (groups may not exist in this tenant): $($_.Exception.Message)"
+        Write-Warning " Could not restore assignments for '$DisplayName' (groups may not exist in this tenant): $($_.Exception.Message)"
     }
 }
 
@@ -502,7 +502,7 @@ try {
             if ($PSCmdlet.ShouldProcess($displayName, "Create device configuration profile")) {
                 try {
                     $created = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/deviceConfigurations" -Method POST -Body ($payload | ConvertTo-Json -Depth 25) -ContentType "application/json"
-                    Write-Output "✓ Created profile: $displayName"
+                    Write-Output "Created profile: $displayName"
                     $restored++
 
                     if ($RestoreAssignments) {
@@ -545,7 +545,7 @@ try {
             if ($PSCmdlet.ShouldProcess($displayName, "Create settings catalog policy")) {
                 try {
                     $created = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/configurationPolicies" -Method POST -Body ($payload | ConvertTo-Json -Depth 30) -ContentType "application/json"
-                    Write-Output "✓ Created settings catalog policy: $displayName"
+                    Write-Output "Created settings catalog policy: $displayName"
                     $restored++
 
                     if ($RestoreAssignments) {
@@ -597,7 +597,7 @@ try {
             if ($PSCmdlet.ShouldProcess($displayName, "Create compliance policy")) {
                 try {
                     $created = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/deviceCompliancePolicies" -Method POST -Body ($payload | ConvertTo-Json -Depth 25) -ContentType "application/json"
-                    Write-Output "✓ Created compliance policy: $displayName"
+                    Write-Output "Created compliance policy: $displayName"
                     $restored++
 
                     if ($RestoreAssignments) {
@@ -627,13 +627,13 @@ try {
             if ($PSCmdlet.ShouldProcess($displayName, "Create administrative template policy")) {
                 try {
                     $created = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/groupPolicyConfigurations" -Method POST -Body ($payload | ConvertTo-Json) -ContentType "application/json"
-                    Write-Output "✓ Created administrative template policy: $displayName"
+                    Write-Output "Created administrative template policy: $displayName"
                     $restored++
 
                     # Definition values are created one by one against the new policy
                     foreach ($definitionValue in @($source.definitionValues)) {
                         if (-not $definitionValue.definition -or -not $definitionValue.definition.id) {
-                            Write-Warning "  Skipping a definition value without definition reference in '$displayName'"
+                            Write-Warning " Skipping a definition value without definition reference in '$displayName'"
                             continue
                         }
 
@@ -664,7 +664,7 @@ try {
                             $null = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/groupPolicyConfigurations/$($created.id)/definitionValues" -Method POST -Body ($dvPayload | ConvertTo-Json -Depth 15) -ContentType "application/json"
                         }
                         catch {
-                            Write-Warning "  Could not restore setting '$($definitionValue.definition.displayName)' in '$displayName': $($_.Exception.Message)"
+                            Write-Warning " Could not restore setting '$($definitionValue.definition.displayName)' in '$displayName': $($_.Exception.Message)"
                         }
                     }
 
@@ -699,7 +699,7 @@ try {
             if ($PSCmdlet.ShouldProcess($displayName, "Create platform script ($surface)")) {
                 try {
                     $created = Invoke-MgGraphRequest -Uri "https://graph.microsoft.com/beta/deviceManagement/$surface" -Method POST -Body ($payload | ConvertTo-Json -Depth 10) -ContentType "application/json"
-                    Write-Output "✓ Created platform script: $displayName"
+                    Write-Output "Created platform script: $displayName"
                     $restored++
 
                     if ($RestoreAssignments) {
@@ -736,7 +736,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

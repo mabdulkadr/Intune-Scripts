@@ -115,6 +115,10 @@ Generates the dashboard at a specific path.
 
 ---
 
+## 🗺️ Roadmap / Known Limitations
+
+* Planned refactor: migrate the raw HTML here-string in the script to the canonical Carbon HTML helpers (`EnterpriseHtmlReport.ps1` — `Get-StandardHtmlHead/Open/Footer/Close`), moving the existing body content (KPI tiles, sections, donut charts) unchanged into a `-Body` parameter of `Export-StandardHtmlReport`. Tracked as a separate refactor; no functional change is expected.
+
 ## 👤 Author
 **Mohammad Abdelkader Omar**  
 GitHub: [@mabdulkadr](https://github.com/mabdulkadr)  

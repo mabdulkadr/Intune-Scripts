@@ -369,7 +369,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -555,9 +555,9 @@ try {
     Write-Banner
     Write-Output "Starting stale device detection..."
     Write-Output "Configuration:"
-    Write-Output "  - Days considered stale: $DaysStale"
-    Write-Output "  - Platform filter: $Platform"
-    Write-Output "  - Include never checked in: $($IncludeNeverCheckedIn)"
+    Write-Output " - Days considered stale: $DaysStale"
+    Write-Output " - Platform filter: $Platform"
+    Write-Output " - Include never checked in: $($IncludeNeverCheckedIn)"
 
     # Build the API URI with optional platform filter
     $BaseUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices"
@@ -565,7 +565,7 @@ try {
 
     if ($PlatformFilter) {
         $Uri = "$BaseUri?`$filter=$PlatformFilter"
-        Write-Output "  - Applying platform filter: $PlatformFilter"
+        Write-Output " - Applying platform filter: $PlatformFilter"
     }
     else {
         $Uri = $BaseUri
@@ -574,7 +574,7 @@ try {
     # Retrieve all managed devices
     Write-Output "Retrieving managed devices from Intune..."
     $AllDevices = Get-MgGraphAllPages -Uri $Uri
-    Write-Output "✓ Retrieved $($AllDevices.Count) devices"
+    Write-Output "Retrieved $($AllDevices.Count) devices"
 
     # Process devices to find stale ones
     Write-Output "Analyzing devices for staleness..."
@@ -600,7 +600,7 @@ try {
     }
 
     # Display results
-    Write-Output "✓ Analysis completed"
+    Write-Output "Analysis completed"
     Write-Output ""
     Write-Output "========================================"
     Write-Output "STALE DEVICE REPORT"
@@ -617,7 +617,7 @@ try {
         $PlatformSummary = $StaleDevices | Group-Object Platform | Sort-Object Name
         Write-Output "Stale devices by platform:"
         foreach ($Group in $PlatformSummary) {
-            Write-Output "  - $($Group.Name): $($Group.Count) devices"
+            Write-Output " - $($Group.Name): $($Group.Count) devices"
         }
         Write-Output ""
 
@@ -628,7 +628,7 @@ try {
         if ($ExportPath) {
             try {
                 $StaleDevices | Export-Csv -Path $ExportPath -NoTypeInformation -Encoding utf8
-                Write-Output "✓ Results exported to: $ExportPath"
+                Write-Output "Results exported to: $ExportPath"
             }
             catch {
                 Write-Warning "Failed to export to CSV: $($_.Exception.Message)"
@@ -639,7 +639,7 @@ try {
         Write-Output "No stale devices found matching the specified criteria."
     }
 
-    Write-Output "✓ Script completed successfully"
+    Write-Output "Script completed successfully"
 }
 catch {
     Write-Error "Script failed: $($_.Exception.Message)"
@@ -649,7 +649,7 @@ finally {
     # Disconnect from Microsoft Graph
     try {
         Disconnect-MgGraph | Out-Null
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         # Ignore disconnection errors - this is expected behavior when already disconnected

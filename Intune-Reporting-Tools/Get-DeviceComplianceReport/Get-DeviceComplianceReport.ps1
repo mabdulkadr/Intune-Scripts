@@ -737,7 +737,7 @@ function Get-StandardHtmlFooter {
     )
 
     $gradeBlock = if ($Grade) {
-        $tipAttr = if ($GradeTip) { " data-tooltip=`"$GradeTip`"" } else { '' }
+        $tipAttr = if ($GradeTip) { "data-tooltip=`"$GradeTip`"" } else { '' }
         @"
     <div class="footer-col">
         <div class="grade-card"$tipAttr>
@@ -1166,14 +1166,14 @@ try {
     Write-Output "Retrieving managed devices..."
     $deviceSelect = "id,deviceName,userPrincipalName,userDisplayName,operatingSystem,osVersion,model,manufacturer,serialNumber,lastSyncDateTime,enrolledDateTime,managementState,managedDeviceOwnerType,complianceGracePeriodExpirationDateTime"
     $devices = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices?`$select=$deviceSelect"
-    Write-Output "✓ Found $($devices.Count) managed devices"
+    Write-Output "Found $($devices.Count) managed devices"
     Write-Log -Message "Found $($devices.Count) managed devices" -Level 'INFO'
 
     # Get compliance policies
     try {
         Write-Output "Retrieving compliance policies..."
         $compliancePolicies = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceManagement/deviceCompliancePolicies"
-        Write-Output "✓ Found $($compliancePolicies.Count) compliance policies"
+        Write-Output "Found $($compliancePolicies.Count) compliance policies"
         Write-Log -Message "Found $($compliancePolicies.Count) compliance policies" -Level 'INFO'
     }
     catch {
@@ -1275,7 +1275,7 @@ try {
     # Export to CSV
     try {
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
         Write-Log -Message "CSV report saved: $csvPath" -Level 'SUCCESS'
     }
     catch {
@@ -1315,7 +1315,7 @@ try {
         $htmlContent += "</body></html>"
 
         $htmlContent | Out-File -FilePath $htmlPath -Encoding UTF8
-        Write-Output "✓ HTML report saved: $htmlPath"
+        Write-Output "HTML report saved: $htmlPath"
         Write-Log -Message "HTML report saved: $htmlPath" -Level 'SUCCESS'
 
         if ($OpenReport) {
@@ -1338,7 +1338,7 @@ try {
 
     # Display summary
     Write-Output "`n"
-    Write-Output "📊 COMPLIANCE REPORT SUMMARY"
+    Write-Output "COMPLIANCE REPORT SUMMARY"
     Write-Output "================================"
     Write-Output "Total Devices: $($report.Count)"
     Write-Output "Compliant Devices: $(@($report | Where-Object { $_.OverallCompliance -eq 'Compliant' }).Count)"
@@ -1347,10 +1347,10 @@ try {
     Write-Output "Stale Devices (>7 days): $(@($report | Where-Object { $_.DaysSinceLastSync -ne 'Never' -and [double]$_.DaysSinceLastSync -gt 7 }).Count)"
 
     Write-Output "`nReports saved to:"
-    Write-Output "📄 CSV: $csvPath"
-    Write-Output "🌐 HTML: $htmlPath"
+    Write-Output "CSV: $csvPath"
+    Write-Output "HTML: $htmlPath"
 
-    Write-Output "`n🎉 Device compliance report generation completed successfully!"
+    Write-Output "`nDevice compliance report generation completed successfully!"
     Write-Log -Message "Device compliance report generation completed successfully" -Level 'SUCCESS'
 }
 catch {
@@ -1363,7 +1363,7 @@ finally {
     # Disconnect from Microsoft Graph
     try {
         Disconnect-MgGraph | Out-Null
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         # Ignore disconnection errors - this is expected behavior when already disconnected

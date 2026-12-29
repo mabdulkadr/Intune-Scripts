@@ -306,7 +306,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -322,7 +322,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Log -Message "Module initialization failed: $_" -Level 'ERROR'
@@ -365,7 +365,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
     Write-Log -Message "Connected to Microsoft Graph" -Level 'SUCCESS'
 }
 catch {
@@ -489,7 +489,7 @@ try {
     $roleDefinitionsUri = "https://graph.microsoft.com/beta/deviceManagement/roleDefinitions?`$select=id,displayName,description,isBuiltIn"
     $roleDefinitions = Get-MgGraphAllPage -Uri $roleDefinitionsUri
 
-    Write-Output "✓ Found $($roleDefinitions.Count) role definitions"
+    Write-Output "Found $($roleDefinitions.Count) role definitions"
 
     # Create role lookup table
     $roleLookup = @{}
@@ -502,7 +502,7 @@ try {
     $roleAssignmentsUri = "https://graph.microsoft.com/beta/deviceManagement/roleAssignments"
     $roleAssignments = Get-MgGraphAllPage -Uri $roleAssignmentsUri
 
-    Write-Output "✓ Found $($roleAssignments.Count) role assignments"
+    Write-Output "Found $($roleAssignments.Count) role assignments"
 
     # Process assignments
     [System.Collections.Generic.List[Object]]$allAssignments = @()
@@ -540,7 +540,7 @@ try {
             Description    = $assignment.description
             AssignmentId   = $assignment.id
             AssignmentName = $assignment.displayName
-            Scope          = if ($assignment.resourceScopes) { $assignment.resourceScopes -join "; " } else { "All" }
+            Scope          = if ($assignment.resourceScopes) { $assignment.resourceScopes -join "; "} else { "All" }
             Members        = @()
         }
 
@@ -592,7 +592,7 @@ try {
     $rolesWithAssignments = $processedRoles.Count
 
     # Display results
-    Write-Output "`n🔐 INTUNE ROLE ASSIGNMENTS REPORT"
+    Write-Output "`nINTUNE ROLE ASSIGNMENTS REPORT"
     Write-Output ("=" * 50)
     Write-Output "Generated: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Write-Output ("=" * 50)
@@ -607,16 +607,16 @@ try {
         Write-Output "`n[$($firstAssignment.RoleType)] $($roleGroup.Name)"
 
         if ($firstAssignment.Description) {
-            Write-Output "  Description: $($firstAssignment.Description)"
+            Write-Output " Description: $($firstAssignment.Description)"
         }
 
         foreach ($assignment in $roleGroup.Group) {
             if ($assignment.AssignmentName -ne "No assignments") {
-                Write-Output "  Assignment: $($assignment.AssignmentName)"
+                Write-Output " Assignment: $($assignment.AssignmentName)"
 
                 if ($assignment.Members.Count -gt 0) {
                     foreach ($member in $assignment.Members) {
-                        $memberInfo = "    • $($member.DisplayName) "
+                        $memberInfo = "   • $($member.DisplayName) "
                         if ($member.Email) {
                             $memberInfo += "($($member.Email)) "
                         }
@@ -625,15 +625,15 @@ try {
                     }
                 }
                 else {
-                    Write-Output "    • Direct assignment (check portal for members)"
+                    Write-Output "   • Direct assignment (check portal for members)"
                 }
 
                 if ($assignment.Scope) {
-                    Write-Output "    Scope: $($assignment.Scope)"
+                    Write-Output "   Scope: $($assignment.Scope)"
                 }
             }
             else {
-                Write-Output "  • No current assignments"
+                Write-Output " • No current assignments"
             }
         }
     }
@@ -679,7 +679,7 @@ try {
         }
 
         $csvData | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
         Write-Log -Message "CSV report saved: $csvPath" -Level 'INFO'
     }
 }
@@ -691,7 +691,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

@@ -306,7 +306,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -322,7 +322,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Log -Message "Module initialization failed: $_" -Level 'ERROR'
@@ -363,7 +363,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
     Write-Log -Message "Connected to Microsoft Graph" -Level 'SUCCESS'
 }
 catch {
@@ -436,7 +436,7 @@ function Invoke-BitLockerKeyRotation {
         $rotateUri = "https://graph.microsoft.com/beta/deviceManagement/managedDevices('$DeviceId')/rotateBitLockerKeys"
         Invoke-MgGraphRequest -Method POST -Uri $rotateUri -ContentType "application/json"
 
-        Write-Information "✓ Successfully rotated BitLocker keys for device: $DeviceName" -InformationAction Continue
+        Write-Information "Successfully rotated BitLocker keys for device: $DeviceName" -InformationAction Continue
         return $true
     }
     catch {
@@ -447,15 +447,15 @@ function Invoke-BitLockerKeyRotation {
             try {
                 Invoke-MgGraphRequest -Method POST -Uri $rotateUri -ContentType "application/json"
 
-                Write-Information "✓ Successfully rotated BitLocker keys for device: $DeviceName" -InformationAction Continue
+                Write-Information "Successfully rotated BitLocker keys for device: $DeviceName" -InformationAction Continue
                 return $true
             }
             catch {
-                Write-Warning "✗ Failed to rotate BitLocker keys for device $DeviceName : $($_.Exception.Message)"
+                Write-Warning "Failed to rotate BitLocker keys for device $DeviceName : $($_.Exception.Message)"
                 return $false
             }
         }
-        Write-Warning "✗ Failed to rotate BitLocker keys for device $DeviceName : $($_.Exception.Message)"
+        Write-Warning "Failed to rotate BitLocker keys for device $DeviceName : $($_.Exception.Message)"
         return $false
     }
 }
@@ -477,7 +477,7 @@ try {
         exit 0
     }
 
-    Write-Output "✓ Found $($managedDevices.Count) Windows devices"
+    Write-Output "Found $($managedDevices.Count) Windows devices"
 
     if ($DryRun) {
         Write-Output "`nDRY-RUN PREVIEW"
@@ -486,7 +486,7 @@ try {
         foreach ($device in $managedDevices) {
             Write-Output "• $($device.deviceName) [$($device.id)]"
         }
-        Write-Output "✓ Dry run completed. No BitLocker keys were rotated."
+        Write-Output "Dry run completed. No BitLocker keys were rotated."
         Write-Log -Message "Dry run completed - $($managedDevices.Count) device(s) would be targeted" -Level 'INFO'
         exit 0
     }
@@ -547,7 +547,7 @@ try {
     Write-Output "Success rate: $([math]::Round(($successCount / $totalDevices) * 100, 2))%"
     Write-Output "============================================"
 
-    Write-Output "✓ BitLocker key rotation process completed"
+    Write-Output "BitLocker key rotation process completed"
     Write-Log -Message "BitLocker key rotation completed - success: $successCount, failed: $failureCount, total: $totalDevices" -Level 'SUCCESS'
 }
 catch {
@@ -559,7 +559,7 @@ finally {
     # Disconnect from Microsoft Graph
     try {
         Disconnect-MgGraph | Out-Null
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         # Ignore disconnection errors - this is expected behavior when already disconnected

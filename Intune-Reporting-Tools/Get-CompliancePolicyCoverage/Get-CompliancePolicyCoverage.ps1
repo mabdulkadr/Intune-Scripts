@@ -455,11 +455,11 @@ function Get-DevicePlatform {
 try {
     Write-Output "Retrieving compliance policies with assignments..."
     $policies = Get-MgGraphAllPage -Uri "https://graph.microsoft.com/beta/deviceManagement/deviceCompliancePolicies?`$expand=assignments"
-    Write-Output "✓ Found $(@($policies).Count) compliance policies"
+    Write-Output "Found $(@($policies).Count) compliance policies"
 
     Write-Output "Retrieving managed devices..."
     $devices = Get-MgGraphAllPage -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices?`$select=id,operatingSystem,complianceState"
-    Write-Output "✓ Found $(@($devices).Count) managed devices"
+    Write-Output "Found $(@($devices).Count) managed devices"
 
     # Device counts per platform
     $devicePlatforms = @{}
@@ -515,19 +515,19 @@ try {
 
     foreach ($row in $report) {
         Write-Output "`n[$($row.CoverageStatus)] $($row.Platform)"
-        Write-Output "  Devices: $($row.DeviceCount) ($($row.NoncompliantCount) noncompliant)"
+        Write-Output " Devices: $($row.DeviceCount) ($($row.NoncompliantCount) noncompliant)"
         if ($row.AssignedPolicies -gt 0) {
-            Write-Output "  Assigned policies: $($row.PolicyNames)"
+            Write-Output " Assigned policies: $($row.PolicyNames)"
         }
         else {
-            Write-Output "  No assigned compliance policy targets this platform"
+            Write-Output " No assigned compliance policy targets this platform"
         }
     }
 
     if ($unassignedPolicies.Count -gt 0) {
         Write-Output "`nUnassigned compliance policies:"
         foreach ($row in ($unassignedPolicies | Sort-Object Platform, PolicyName)) {
-            Write-Output "  $($row.PolicyName) [$($row.Platform)]"
+            Write-Output " $($row.PolicyName) [$($row.Platform)]"
         }
     }
 
@@ -546,7 +546,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Compliance_Coverage_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
         Write-Log -Message "CSV report saved: $csvPath" -Level 'INFO'
     }
 }
@@ -558,7 +558,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

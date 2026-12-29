@@ -320,7 +320,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -336,7 +336,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -376,7 +376,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -496,7 +496,7 @@ try {
 
         $manifest.areas["DeviceConfigurations"] = @($profiles).Count
         $manifest.totalObjects += @($profiles).Count
-        Write-Output "✓ Exported $(@($profiles).Count) device configuration profiles"
+        Write-Output "Exported $(@($profiles).Count) device configuration profiles"
     }
 
     # ----- Settings catalog policies -----
@@ -517,7 +517,7 @@ try {
 
         $manifest.areas["SettingsCatalog"] = @($policies).Count
         $manifest.totalObjects += @($policies).Count
-        Write-Output "✓ Exported $(@($policies).Count) settings catalog policies"
+        Write-Output "Exported $(@($policies).Count) settings catalog policies"
     }
 
     # ----- Compliance policies -----
@@ -535,7 +535,7 @@ try {
 
         $manifest.areas["CompliancePolicies"] = @($compliancePolicies).Count
         $manifest.totalObjects += @($compliancePolicies).Count
-        Write-Output "✓ Exported $(@($compliancePolicies).Count) compliance policies"
+        Write-Output "Exported $(@($compliancePolicies).Count) compliance policies"
     }
 
     # ----- Administrative template (ADMX) policies -----
@@ -556,7 +556,7 @@ try {
 
         $manifest.areas["AdmxPolicies"] = @($admxPolicies).Count
         $manifest.totalObjects += @($admxPolicies).Count
-        Write-Output "✓ Exported $(@($admxPolicies).Count) administrative template policies"
+        Write-Output "Exported $(@($admxPolicies).Count) administrative template policies"
     }
 
     # ----- Platform scripts (Windows PowerShell + macOS shell) -----
@@ -592,7 +592,7 @@ try {
                 $scriptCount++
             }
 
-            Write-Output "✓ Exported $(@($platformScripts).Count) $($surface.Label)"
+            Write-Output "Exported $(@($platformScripts).Count) $($surface.Label)"
         }
 
         $manifest.areas["PlatformScripts"] = $scriptCount
@@ -622,7 +622,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

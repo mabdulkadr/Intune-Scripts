@@ -310,7 +310,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -326,7 +326,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Error "Module initialization failed: $_"
@@ -368,7 +368,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
 }
 catch {
     Write-Error "Failed to connect to Microsoft Graph: $($_.Exception.Message)"
@@ -438,7 +438,7 @@ try {
         Write-Output "No assignment filters exist in this tenant."
         return
     }
-    Write-Output "✓ Found $(@($filters).Count) assignment filters"
+    Write-Output "Found $(@($filters).Count) assignment filters"
 
     # ----- Collect filter references from every assignment surface -----
     $surfaceDefinitions = @(
@@ -518,23 +518,23 @@ try {
 
     Write-Output "`nUsed filters:"
     foreach ($row in ($report | Where-Object { -not $_.IsUnused } | Sort-Object FilterName)) {
-        Write-Output "  $($row.FilterName) [$($row.Platform)] - $($row.UsageCount) references"
+        Write-Output " $($row.FilterName) [$($row.Platform)] - $($row.UsageCount) references"
         foreach ($reference in ($row.UsedBy -split "; ")) {
-            Write-Output "    - $reference"
+            Write-Output "   - $reference"
         }
     }
 
     if ($unusedFilters.Count -gt 0) {
         Write-Output "`nUnused filters (candidates for cleanup):"
         foreach ($row in ($unusedFilters | Sort-Object FilterName)) {
-            Write-Output "  $($row.FilterName) [$($row.Platform)] - rule: $($row.Rule)"
+            Write-Output " $($row.FilterName) [$($row.Platform)] - rule: $($row.Rule)"
         }
     }
 
     if ($duplicateFilters.Count -gt 0) {
         Write-Output "`nDuplicate filters (same platform and rule):"
         foreach ($row in ($duplicateFilters | Sort-Object FilterName)) {
-            Write-Output "  $($row.FilterName) duplicates: $($row.DuplicateOf)"
+            Write-Output " $($row.FilterName) duplicates: $($row.DuplicateOf)"
         }
     }
 
@@ -549,7 +549,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Intune_Filter_Audit_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 
     Write-Log -Message "Filter audit completed: $(@($filters).Count) filters, $($unusedFilters.Count) unused, $($duplicateFilters.Count) duplicated" -Level 'SUCCESS'
@@ -562,7 +562,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

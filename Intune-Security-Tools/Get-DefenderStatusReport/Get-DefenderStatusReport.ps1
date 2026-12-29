@@ -307,7 +307,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -323,7 +323,7 @@ $RequiredModules = @("Microsoft.Graph.Authentication", "MgGraphCommunity")
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch {
     Write-Log -Message "Module initialization failed: $_" -Level 'ERROR'
@@ -364,7 +364,7 @@ try {
             Connect-MgGraph -Scopes $Scopes -NoWelcome -ErrorAction Stop
         }
     }
-    Write-Output "✓ Successfully connected to Microsoft Graph"
+    Write-Output "Successfully connected to Microsoft Graph"
     Write-Log -Message "Connected to Microsoft Graph" -Level 'SUCCESS'
 }
 catch {
@@ -453,7 +453,7 @@ try {
 
     Write-Output "Retrieving Windows devices..."
     $windowsDevices = Get-MgGraphAllPage -Uri "https://graph.microsoft.com/beta/deviceManagement/managedDevices?`$filter=operatingSystem eq 'Windows'&`$select=id,deviceName,userPrincipalName,lastSyncDateTime"
-    Write-Output "✓ Found $(@($windowsDevices).Count) Windows devices - fetching protection state per device..."
+    Write-Output "Found $(@($windowsDevices).Count) Windows devices - fetching protection state per device..."
 
     [System.Collections.Generic.List[Object]]$report = @()
     $noStateCount = 0
@@ -462,7 +462,7 @@ try {
     foreach ($device in $windowsDevices) {
         $processedCount++
         if ($processedCount % 50 -eq 0) {
-            Write-Output "  Processed $processedCount of $(@($windowsDevices).Count)..."
+            Write-Output " Processed $processedCount of $(@($windowsDevices).Count)..."
         }
 
         $protectionState = $null
@@ -528,12 +528,12 @@ try {
 
     if ($overview) {
         Write-Output "`nTenant overview:"
-        Write-Output "  Reporting devices:        $($overview.totalReportedDeviceCount)"
-        Write-Output "  Clean:                    $($overview.cleanDeviceCount)"
-        Write-Output "  Critical failures:        $($overview.criticalFailuresDeviceCount)"
-        Write-Output "  Pending signature update: $($overview.pendingSignatureUpdateDeviceCount)"
-        Write-Output "  Pending restart:          $($overview.pendingRestartDeviceCount)"
-        Write-Output "  Inactive agent:           $($overview.inactiveThreatAgentDeviceCount)"
+        Write-Output " Reporting devices:        $($overview.totalReportedDeviceCount)"
+        Write-Output " Clean:                    $($overview.cleanDeviceCount)"
+        Write-Output " Critical failures:        $($overview.criticalFailuresDeviceCount)"
+        Write-Output " Pending signature update: $($overview.pendingSignatureUpdateDeviceCount)"
+        Write-Output " Pending restart:          $($overview.pendingRestartDeviceCount)"
+        Write-Output " Inactive agent:           $($overview.inactiveThreatAgentDeviceCount)"
     }
 
     $devicesWithIssues = @($report | Where-Object { $_.IssueCount -gt 0 })
@@ -542,15 +542,15 @@ try {
     if ($devicesWithIssues.Count -gt 0) {
         Write-Output "`nDevices with issues ($($devicesWithIssues.Count)):"
         foreach ($row in ($devicesWithIssues | Sort-Object IssueCount -Descending)) {
-            Write-Output "  $($row.DeviceName) | $($row.User)"
-            Write-Output "    $($row.Issues)"
+            Write-Output " $($row.DeviceName) | $($row.User)"
+            Write-Output "   $($row.Issues)"
         }
     }
 
     if (-not $OnlyIssues -and $healthyDevices.Count -gt 0) {
         Write-Output "`nHealthy devices ($($healthyDevices.Count)):"
         foreach ($row in ($healthyDevices | Sort-Object DeviceName)) {
-            Write-Output "  $($row.DeviceName) | signatures $($row.SignatureVersion) | reported $($row.LastReported)"
+            Write-Output " $($row.DeviceName) | signatures $($row.SignatureVersion) | reported $($row.LastReported)"
         }
     }
 
@@ -565,7 +565,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "Defender_Status_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
         Write-Log -Message "CSV report saved: $csvPath" -Level 'INFO'
     }
 }
@@ -577,7 +577,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"

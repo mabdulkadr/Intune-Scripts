@@ -299,7 +299,7 @@ function Initialize-RequiredModule {
                 $scope = if ($isAdmin) { "AllUsers" } else { "CurrentUser" }
 
                 Install-Module -Name $ModuleName -Scope $scope -Force -AllowClobber -Repository PSGallery
-                Write-Information "✓ Successfully installed '$ModuleName'" -InformationAction Continue
+                Write-Information "Successfully installed '$ModuleName'" -InformationAction Continue
             }
             catch [System.Exception] {
                 throw "Failed to install module '$ModuleName': $($_.Exception.Message)"
@@ -320,7 +320,7 @@ $RequiredModules += "MgGraphCommunity"
 
 try {
     Initialize-RequiredModule -ModuleNames $RequiredModules -ForceInstall $ForceModuleInstall
-    Write-Verbose "✓ All required modules are available"
+    Write-Verbose "All required modules are available"
 }
 catch [System.Exception] {
     Write-Error "Module initialization failed: $_"
@@ -346,7 +346,7 @@ try {
             $credential = New-Object -TypeName System.Management.Automation.PSCredential -ArgumentList $ClientId, $secureSecret
             Connect-MgGraph -TenantId $TenantId -ClientId $ClientId -ClientSecretCredential $credential -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph (app-only)"
+        Write-Output "Successfully connected to Microsoft Graph (app-only)"
     }
     else {
         Write-Output "Connecting to Microsoft Graph..."
@@ -356,7 +356,7 @@ try {
         else {
             Connect-MgGraph -Scopes $scopes -NoWelcome -ErrorAction Stop
         }
-        Write-Output "✓ Successfully connected to Microsoft Graph"
+        Write-Output "Successfully connected to Microsoft Graph"
     }
 }
 catch [System.Exception] {
@@ -415,14 +415,14 @@ try {
     # ----- VPP tokens -----
     Write-Output "Retrieving VPP tokens..."
     $tokens = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceAppManagement/vppTokens"
-    Write-Output "✓ Found $(@($tokens).Count) VPP token(s)"
+    Write-Output "Found $(@($tokens).Count) VPP token(s)"
 
     # ----- VPP apps (iOS and macOS) -----
     Write-Output "Retrieving VPP apps..."
     $iosVppApps = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps?`$filter=isof('microsoft.graph.iosVppApp')"
     $macVppApps = Get-MgGraphAllPages -Uri "https://graph.microsoft.com/beta/deviceAppManagement/mobileApps?`$filter=isof('microsoft.graph.macOsVppApp')"
     $vppApps = @($iosVppApps) + @($macVppApps)
-    Write-Output "✓ Found $(@($vppApps).Count) VPP app(s)"
+    Write-Output "Found $(@($vppApps).Count) VPP app(s)"
 
     if (@($tokens).Count -eq 0 -and @($vppApps).Count -eq 0) {
         Write-Output "`nNo Apple VPP tokens or apps found - is Apple Apps and Books configured for this tenant?"
@@ -467,17 +467,17 @@ try {
             $expiry = if ($token.expirationDateTime) { [DateTime]::Parse($token.expirationDateTime.ToString()) } else { $null }
             $daysLeft = if ($expiry) { [math]::Round(($expiry - (Get-Date)).TotalDays, 0) } else { $null }
 
-            $tokenLine = "  $($token.appleId) | state: $($token.state)"
+            $tokenLine = " $($token.appleId) | state: $($token.state)"
             if ($null -ne $daysLeft) {
-                $tokenLine += " | expires in $daysLeft days"
+                $tokenLine += "| expires in $daysLeft days"
             }
             Write-Output $tokenLine
 
             if ($token.state -ne "valid") {
-                Write-Warning "  Token '$($token.appleId)' state is '$($token.state)' - VPP app installs may be failing"
+                Write-Warning " Token '$($token.appleId)' state is '$($token.state)' - VPP app installs may be failing"
             }
             elseif ($null -ne $daysLeft -and $daysLeft -le $TokenExpiryWarningDays) {
-                Write-Warning "  Token '$($token.appleId)' expires in $daysLeft days - renew it in Apple Business Manager"
+                Write-Warning " Token '$($token.appleId)' expires in $daysLeft days - renew it in Apple Business Manager"
             }
         }
     }
@@ -486,7 +486,7 @@ try {
         foreach ($statusGroup in ($report | Group-Object -Property Status | Sort-Object Name)) {
             Write-Output "`n[$($statusGroup.Name)] $($statusGroup.Count) app(s)"
             foreach ($row in ($statusGroup.Group | Sort-Object UtilizationPct -Descending)) {
-                Write-Output "  $($row.AppName) ($($row.Platform)): $($row.UsedLicenses)/$($row.TotalLicenses) licenses ($($row.UtilizationPct)%)"
+                Write-Output " $($row.AppName) ($($row.Platform)): $($row.UsedLicenses)/$($row.TotalLicenses) licenses ($($row.UtilizationPct)%)"
             }
         }
     }
@@ -503,7 +503,7 @@ try {
         $timestamp = Get-Date -Format "yyyy-MM-dd_HH-mm-ss"
         $csvPath = Join-Path $OutputPath "VPP_License_Report_$timestamp.csv"
         $report | Export-Csv -Path $csvPath -NoTypeInformation -Encoding UTF8
-        Write-Output "✓ CSV report saved: $csvPath"
+        Write-Output "CSV report saved: $csvPath"
     }
 }
 catch {
@@ -513,7 +513,7 @@ catch {
 finally {
     try {
         $null = Disconnect-MgGraph
-        Write-Output "✓ Disconnected from Microsoft Graph"
+        Write-Output "Disconnected from Microsoft Graph"
     }
     catch {
         Write-Verbose "Graph disconnection completed"
