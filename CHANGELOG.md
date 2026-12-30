@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Three new proactive remediation packages: `Repair-LowDiskSpace` (threshold-based detection with safe temp and stale update-cache cleanup), `Ensure-WindowsUpdateService` (repairs a stopped or disabled wuauserv service), and `Repair-WindowsTimeSync` (W32Time service and clock-drift repair with forced resync). Each package ships a detect/remediate pair plus a README, logs to `<SystemDrive>\IntuneLogs`, and uses the 0/1 exit contract documented in its header.
+- `Test-AutopilotReadiness` (Intune-Device-Operations): local read-only Autopilot readiness check covering Windows edition and build, TPM 2.0, Secure Boot, minimum RAM/CPU/disk, and connectivity to the well-known Autopilot endpoints.
+
 ### Changed
 
 - Repository documentation standardised to the unified template (root README restructured with a Contents section and a full category Index; plain, simple English).
