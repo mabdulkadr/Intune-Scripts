@@ -183,9 +183,9 @@ shellcheck ./Intune-macOS/*.sh
 ```text
 Intune-Scripts-main/
 │
-├── Intune-Proactive-Remediations/      70 pairs · 213 files (142 .ps1 + READMEs)  # +8 NEW in v2.1 (CA 2023, Lenovo, LLMNR, TeamsCache, Battery, LAPS drift, MultiSession, KB5124008)
+├── Intune-Proactive-Remediations/      73 pairs · 222 files (148 .ps1 + READMEs)  # +3 NEW (Repair-LowDiskSpace, Ensure-WindowsUpdateService, Repair-WindowsTimeSync); +8 in v2.1 (CA 2023, Lenovo, LLMNR, TeamsCache, Battery, LAPS drift, MultiSession, KB5124008)
 │   └── <Solution>/  detect-<Solution>.ps1 · remediate-<Solution>.ps1 · README.md
-│       NEW: SecureBoot-CA2023-Update · Enable-SecureBoot-Lenovo · Disable-LLMNR-NetBIOS · Clear-TeamsCache · Get-BatteryHealth · Test-WindowsLapsDrift · Enable-MultiSession · Repair-KB5124008SecureChannel
+│       NEW: SecureBoot-CA2023-Update · Enable-SecureBoot-Lenovo · Disable-LLMNR-NetBIOS · Clear-TeamsCache · Get-BatteryHealth · Test-WindowsLapsDrift · Enable-MultiSession · Repair-KB5124008SecureChannel · Repair-LowDiskSpace · Ensure-WindowsUpdateService · Repair-WindowsTimeSync
 │
 ├── Intune-Custom-Compliance/           4 compliance packages · 13 files  # +2 NEW (BitLocker-EncryptionMethod, TrendMicro)
 │   ├── Get-AppPresenceCompliance/
@@ -218,8 +218,8 @@ Intune-Scripts-main/
 │   ├── Approve-IntuneDriverUpdates/    (bulk driver approval suite)
 │   └── Invoke-BulkRemediation/         (on-demand bulk remediation suite)
 │
-├── Intune-Device-Operations/           17 tools (14 isolated + 2 suites + 1 from IntuneToolKit) · 17 .ps1
-│   ├── Get-StaleDevices.ps1  · Get-DevicesByScopeTag.ps1  · Get-Windows11Readiness.ps1
+├── Intune-Device-Operations/           18 tools (15 isolated + 2 suites + 1 from IntuneToolKit) · 18 .ps1
+│   ├── Get-StaleDevices.ps1  · Get-DevicesByScopeTag.ps1  · Get-Windows11Readiness.ps1  · Test-AutopilotReadiness.ps1
 │   ├── Add-DevicesToGroupsFromCsv.ps1  · New-AppBasedGroups.ps1  · Rename-DevicesFromCsv.ps1
 │   ├── Repair-PrimaryUserAssignment.ps1  · Sync-IntuneDevices.ps1  · Restart-IntuneDevices.ps1
 │   ├── Remove-StaleAutopilotDevices.ps1  · Remove-DuplicateDeviceRecords.ps1  · Invoke-DeviceWipe.ps1
@@ -259,12 +259,12 @@ Intune-Scripts-main/
 
 | Category | Contents | Count | Docs |
 | -------- | -------- | ----- | ---- |
-| [Intune-Proactive-Remediations](Intune-Proactive-Remediations/README.md) | Paired detection/remediation packages (cleanup, repair, hardening, notifications, status) | **70 pairs** · 213 files *(+8 NEW: CA 2023, Lenovo, LLMNR, TeamsCache, Battery, LAPS drift, MultiSession, KB5124008)* | [README](Intune-Proactive-Remediations/README.md) |
+| [Intune-Proactive-Remediations](Intune-Proactive-Remediations/README.md) | Paired detection/remediation packages (cleanup, repair, hardening, notifications, status) | **73 pairs** · 222 files *(+3 NEW: LowDiskSpace repair, WU service, Time sync; +8 in v2.1)* | [README](Intune-Proactive-Remediations/README.md) |
 | [Intune-Custom-Compliance](Intune-Custom-Compliance/README.md) | Custom compliance discovery scripts emitting JSON (App Presence, App Version, BitLocker, TrendMicro) | **4 packages** · 13 files *(+2 NEW: BitLocker, TrendMicro)* | [README](Intune-Custom-Compliance/README.md) |
 | [Intune-Security-Tools](Intune-Security-Tools/) | BitLocker / LAPS / Key Vault / Defender / Firewall & ASR posture and rotation | **8 tools** *(+1 NEW: ASR Coverage)* | [Folder](Intune-Security-Tools/) |
 | [Intune-Reporting-Tools](Intune-Reporting-Tools/) | Tenant-wide reports: compliance, audit logs, Endpoint Analytics, Entra audits, device inventory/timeline, update rings & compliance, policy coverage | **37 tools** + integrated dashboard *(+1 NEW: Hotpatch Readiness)* | [Folder](Intune-Reporting-Tools/) |
 | [Intune-Tenant-Tools](Intune-Tenant-Tools/) | Backup/restore, assignment & filter audits, drift comparison, RBAC, bulk remediation & driver approval | **9 tools** (7 + 2 suites) · 11 files | [Folder](Intune-Tenant-Tools/) |
-| [Intune-Device-Operations](Intune-Device-Operations/) | Remote device actions & lifecycle: group bulk ops, Autopilot cleanup, sync/restart/wipe, readiness, DO, bulk actions (ToolKit) | **17 tools** (14 isolated + 2 suites + 1 from IntuneToolKit) | [Folder](Intune-Device-Operations/) |
+| [Intune-Device-Operations](Intune-Device-Operations/) | Remote device actions & lifecycle: group bulk ops, Autopilot cleanup, sync/restart/wipe, readiness, DO, bulk actions (ToolKit) | **18 tools** (15 isolated + 2 suites + 1 from IntuneToolKit) | [Folder](Intune-Device-Operations/) |
 | [Intune-Diagnostics](Intune-Diagnostics/) | Health checks & failure analysis: diagnostics collection, check-in health, enrollment failures | **4 tools** *(+1 NEW: IME Diagnostics)* | [Folder](Intune-Diagnostics/) |
 | [Intune-App-Tools](Intune-App-Tools/) | App inventory, assignment conflicts, duplicates, orphan cleanup, VPP licensing, Win32 deployer | **7 tools** (6 + 1 suite) · 8 files | [Folder](Intune-App-Tools/) |
 | [Intune-macOS](Intune-macOS/README.md) | macOS shell checks: warranty, MAU status/updates, network prerequisites, XProtect/SIP/Gatekeeper/FileVault, uptime, local admins | **8 scripts** · 8 .sh *(+1 NEW: Platform SSO GA)* | [README](Intune-macOS/README.md) |
