@@ -1,0 +1,45 @@
+name: PowerShell Quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  parse:
+    name: Parse gate (blocking)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse all PowerShell files
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Recurse -File -Include *.ps1,*.psm1 | Where-Object { $_.FullName -notmatch '\.git\' }
+          $failed = 0
+          foreach ($f in $files) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              Write-Error "Parse errors in $($f.FullName)"
+              $failed++
+            }
+          }
+          if ($failed -gt 0) { exit 1 }
+
+  analyzer:
+    name: PSScriptAnalyzer (warnings only)
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run PSScriptAnalyzer (non-blocking)
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning
+          if ($results) {
+            $results | Format-Table RuleName, Severity, ScriptName, Line, Message -AutoSize | Out-String -Width 200 | Write-Host
+            Write-Host "PSScriptAnalyzer reported $($results.Count) finding(s). This job is informational only and never blocks a merge."
+          } else {
+            Write-Host "PSScriptAnalyzer: no findings."
+          }
