@@ -6,7 +6,7 @@
 
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-blue?style=flat-square&logo=powershell&logoColor=white)](https://learn.microsoft.com/en-us/powershell/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS-lightgrey?style=flat-square)](#%EF%B8%8F-requirements)
-[![CI](https://img.shields.io/github/actions/workflow/status/mabdulkadr/Intune-Scripts/powershell.yml?branch=main&label=CI&style=flat-square)](https://github.com/mabdulkadr/Intune-Scripts/actions)
+[![CI](https://github.com/mabdulkadr/Intune-Scripts/actions/workflows/ci.yml/badge.svg)](https://github.com/mabdulkadr/Intune-Scripts/actions)
 [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
 </div>
