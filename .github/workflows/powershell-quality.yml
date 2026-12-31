@@ -13,7 +13,7 @@ jobs:
       - name: Parse all PowerShell files
         shell: pwsh
         run: |
-          $files = Get-ChildItem -Recurse -File -Include *.ps1,*.psm1 | Where-Object { $_.FullName -notmatch '\.git\' }
+          $files = Get-ChildItem -Recurse -File -Include *.ps1,*.psm1 | Where-Object { $_.FullName -notmatch '\\\.git\\' }
           $failed = 0
           foreach ($f in $files) {
             $tokens = $null
